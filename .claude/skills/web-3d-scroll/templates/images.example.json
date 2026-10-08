@@ -1,0 +1,45 @@
+{
+  "outDir": "public/landing-pages/hikari-assets",
+  "rawDir": ".gemini-raw",
+  "style": "Quiet Japanese craft editorial photography. Low-key lighting: one warm practical light (2700K) from the side, deep charcoal shadows that fall to near-black (#0b0a09) at the frame edges. Palette limited to charcoal, warm hinoki wood (#d9b98c), ember orange (#ff8a3d) accents and pale washi (#f1ece2). Shot on a 50mm lens at f/2.8, shallow depth of field, fine film grain, matte, no glossy CGI look. Calm, sparse, lots of negative space.",
+  "images": [
+    {
+      "id": "plate-1",
+      "aspect": "16:9",
+      "width": 1920,
+      "prompt": "Backdrop plate for a website chapter about a hand-blown glass moon orb. A dark glassblowing workshop at night: the glowing mouth of a furnace far in the background, out of focus, steel blowpipes resting on a rack. Keep the centre-left of the frame calm and dark (a 3D object will be placed there) and the bottom third almost black (text sits there)."
+    },
+    {
+      "id": "plate-2",
+      "aspect": "16:9",
+      "width": 1920,
+      "prompt": "Backdrop plate for a chapter about a polished brass knot sculpture. Close view of a metalworker's bench: brass shavings, polishing cloths and files on dark oiled wood, lit by a single warm lamp from the right. Centre-right of the frame calm and dark for a 3D object; bottom third almost black."
+    },
+    {
+      "id": "plate-3",
+      "aspect": "16:9",
+      "width": 1920,
+      "prompt": "Backdrop plate for a chapter about a red urushi lacquer bowl. A Wajima lacquer studio: rows of drying bowls on shelves fading into darkness, a lacquer brush and a dish of red pigment in the foreground, out of focus. Centre-left calm and dark; bottom third almost black."
+    },
+    {
+      "id": "plate-4",
+      "aspect": "16:9",
+      "width": 1920,
+      "prompt": "Backdrop plate for a chapter about an amber glass ring that catches the sunset. A paper shoji window at dusk, warm low sun glowing through it, long soft shadows across tatami. Centre-right calm; bottom third falls to near-black."
+    },
+    {
+      "id": "fg-branch",
+      "aspect": "9:16",
+      "width": 1024,
+      "key": "#00ff00",
+      "prompt": "A single bare maple branch with a few dark red leaves, photographed as a cut-out foreground element, front-lit, crisp edges, entire branch visible inside the frame."
+    },
+    {
+      "id": "cover",
+      "aspect": "4:3",
+      "width": 1200,
+      "out": "cover.webp",
+      "prompt": "Gallery cover for a cinematic 3D glass-studio website: a glowing glass orb floating in darkness above a craftsman's bench, ember sparks drifting, warm rim light, dramatic and premium. Centered composition."
+    }
+  ]
+}

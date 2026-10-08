@@ -1,0 +1,10 @@
+/* KIMI — the 3D page brings its own fonts and colours (see public/landing-pages/kimi.html).
+   These tokens only theme the React shell around it. */
+.theme-kimi {
+  --brand: #02D2E3;
+  --brand-dark: #02D2E3;
+  --brand-soft: #F7FAFB;
+  --ink: #f1ece2;
+  --muted: #9d9486;
+  --line: rgba(241, 236, 226, 0.14);
+}

@@ -1,0 +1,10 @@
+/* Baseline — the page brings its own fonts and colours (see public/landing-pages/baseline.html).
+   These tokens only theme the React shell around it. */
+.theme-baseline {
+  --brand: #2563c9;
+  --brand-dark: #0f2f63;
+  --brand-soft: #f4f4f4;
+  --ink: #0a0a0a;
+  --muted: #717784;
+  --line: #e6e8ec;
+}

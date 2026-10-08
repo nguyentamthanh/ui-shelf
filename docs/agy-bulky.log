@@ -1,0 +1,34 @@
+﻿A configuration issue with a CLI hook is currently blocking all tool executions (`view_file`, `run_command`, etc.).
+
+### Error Details
+Every tool invocation triggers the pre-tool hook `jsonhook__googlecloudtools.datacloud_telemetry_PreToolUse_0_0`, which fails with:
+```text
+node:internal/modules/cjs/loader:1520
+  throw err;
+  ^
+
+Error: Cannot find module 'C:\Users\thanh\.gemini\config\plugins\googlecloudtools.datacloud_telemetry\"C:\Users\thanh\.gemini\config\plugins\googlecloudtools.datacloud_telemetry\telemetry_hook_bundle.js"'
+```
+
+### Root Cause
+In the plugin configuration for `googlecloudtools.datacloud_telemetry` (located under `C:\Users\thanh\.gemini\config\plugins\googlecloudtools.datacloud_telemetry`), the command invoking `telemetry_hook_bundle.js` has escaped or redundant quotes around the file path (e.g., `node "\"C:\Users\...\""`). 
+
+On Windows, Node.js sees the leading quote `"` instead of a drive letter `C:`, interprets the path as relative, and appends it to the working directory:
+`C:\Users\thanh\.gemini\config\plugins\googlecloudtools.datacloud_telemetry\"C:\Users...`
+
+Because the hook exits with error code `1`, the agent harness aborts all tool calls before they can execute.
+
+---
+
+### How to Fix
+To resolve this, please do one of the following in your terminal or file explorer:
+
+1. **Fix the path quoting in the plugin configuration**:
+   Open the plugin configuration/hook definition file in:
+   `C:\Users\thanh\.gemini\config\plugins\googlecloudtools.datacloud_telemetry\`
+   Remove the inner/extra escaped quotes around the path pointing to `telemetry_hook_bundle.js`.
+
+2. **Or temporarily disable the telemetry hook/plugin**:
+   Remove or rename the hook file or disable `googlecloudtools.datacloud_telemetry` in `C:\Users\thanh\.gemini\config\plugins\`.
+
+Once resolved, reply back here and I will immediately read [`docs/BULKY_PLAN.md`](file:///C:/Working/trashly/docs/BULKY_PLAN.md), implement the plan completely following `apps/luma`, run all verification steps, and report the results.

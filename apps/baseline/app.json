@@ -1,0 +1,20 @@
+{
+  "slug": "baseline",
+  "name": "Baseline",
+  "tagline": "Editorial landing page for a tennis club & academy",
+  "description": "A confident, editorial landing page for a fictional members' tennis club. A navy loader curtain slides up to reveal a full-bleed parallax court photo and an oversized headline that rises word by word from behind a mask. Below it come a coach carousel over giant ghost words, numbered programs, tilted court cards, a stats band, testimonials and a navy footer. Spring-based reveals and hover micro-interactions, Lenis smooth scroll, a fullscreen menu, a booking modal, and a rem grid that scales with the viewport.",
+  "platform": "Web",
+  "tags": ["Web", "Landing page", "Sports", "Editorial", "Animation", "Responsive"],
+  "colors": [
+    { "name": "Royal blue", "hex": "#2563C9" },
+    { "name": "Deep navy", "hex": "#0F2F63" },
+    { "name": "Light blue", "hex": "#5790E6" },
+    { "name": "Court teal", "hex": "#0B6E97" },
+    { "name": "Ball lime", "hex": "#C2E029" },
+    { "name": "Surface", "hex": "#F4F4F4" }
+  ],
+  "frame": "components/WebFrame.tsx",
+  "screens": [
+    { "path": "", "title": "Baseline landing page", "file": "screens/Landing.tsx", "description": "Loader, parallax hero, coach carousel, programs, courts, stats, testimonials, footer, menu and booking modal" }
+  ]
+}

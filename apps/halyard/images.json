@@ -1,0 +1,38 @@
+{
+  "outDir": "public/landing-pages/halyard-assets",
+  "rawDir": ".gemini-raw",
+  "style": "Cinematic night logistics photography. Blue-hour and night light: deep navy shadows that fall to near-black (#0a0d12) at the frame edges, warm sodium-vapour lamps and safety-orange (#ff7a1a) accent lights, cold steel greys. Shot on a 35mm lens, slight atmospheric haze, high contrast, subtle film grain, realistic, not CGI. Calm and sparse composition with generous negative space. All containers, vehicles and aircraft are plain and unbranded.",
+  "images": [
+    {
+      "id": "plate-1",
+      "aspect": "16:9",
+      "width": 1920,
+      "prompt": "Backdrop plate for a website chapter about ocean freight. A deep-sea container terminal at blue hour seen from the quay: tall ship-to-shore gantry cranes and the dark hull of a container ship on the left half of the frame, stacks of plain containers fading into haze. Keep the right half of the frame calm, dark and empty (a 3D object will be placed there) and the bottom third almost black (text sits there)."
+    },
+    {
+      "id": "plate-2",
+      "aspect": "16:9",
+      "width": 1920,
+      "prompt": "Backdrop plate for a website chapter about road freight. A long-exposure photograph of a highway at night curving through dark hills on the right side of the frame, streaks of orange and white light trails from trucks, a distant row of sodium street lamps. Keep the left half of the frame calm, dark and empty (a 3D object will be placed there) and the bottom third almost black."
+    },
+    {
+      "id": "plate-3",
+      "aspect": "16:9",
+      "width": 1920,
+      "prompt": "Backdrop plate for a website chapter about air freight. An airport cargo apron at night: a large plain white cargo freighter aircraft on the left side of the frame with its nose door raised, cargo loader and air cargo containers under floodlights, wet tarmac reflections. Keep the right half of the frame calm, dark and empty (a 3D object will be placed there) and the bottom third almost black."
+    },
+    {
+      "id": "plate-4",
+      "aspect": "16:9",
+      "width": 1920,
+      "prompt": "Backdrop plate for a website chapter about live shipment tracking. A satellite view of the Earth at night from orbit: a coastline on the right side of the frame glowing with city lights, faint lines of ship lights along shipping lanes at sea, thin atmosphere glow at the horizon. Keep the left half of the frame dark and empty (a 3D globe will be placed there) and the bottom third almost black."
+    },
+    {
+      "id": "cover",
+      "aspect": "4:3",
+      "width": 1200,
+      "out": "cover.webp",
+      "prompt": "Cover image for a cinematic freight and logistics website: a single plain safety-orange shipping container hanging from a gantry crane spreader at night, lit dramatically from below, a container ship and port lights blurred in the background, light haze. Centered composition, premium and bold."
+    }
+  ]
+}

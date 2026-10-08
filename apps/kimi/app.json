@@ -1,0 +1,19 @@
+{
+  "slug": "kimi",
+  "name": "KIMI",
+  "tagline": "Driver site with a burning helmet, a lap-tracing map and a stacked timeline",
+  "description": "A one-page driver site for a fictional racing system. A WebGL hero shows a depth-parallax portrait wearing a helmet that burns away crown to chin, then returns only where the cursor has just been. Below it a sticky stack of blocks: a circuit map that draws one 6-second lap over an 8,004-dot halftone, a career timeline with parallax plates and a turning rail marker, a paddock report with a calendar strip, and a cyan-edged footer. Lenis smooth scroll and spring motion throughout.",
+  "platform": "Web",
+  "tags": ["Web", "Landing page", "Three.js", "Sports", "Motorsport", "Animation", "Responsive"],
+  "colors": [
+    { "name": "Ice", "hex": "#F7FAFB" },
+    { "name": "Ink", "hex": "#090A0B" },
+    { "name": "Cyan", "hex": "#02D2E3" },
+    { "name": "Steel", "hex": "#B6C1C8" },
+    { "name": "Slate", "hex": "#7A7A7A" }
+  ],
+  "frame": "components/WebFrame.tsx",
+  "screens": [
+    { "path": "", "title": "KIMI driver site", "file": "screens/Landing.tsx", "description": "Loading veil, WebGL hero, season map, career timeline, paddock report and footer" }
+  ]
+}

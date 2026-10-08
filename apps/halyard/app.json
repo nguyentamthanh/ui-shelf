@@ -1,0 +1,18 @@
+{
+  "slug": "halyard",
+  "name": "Halyard Freight",
+  "tagline": "Cinematic 3D freight & logistics landing page",
+  "description": "A responsive scroll-driven landing page for a multimodal freight forwarder: procedural Three.js scenes for ocean containers, road pallets, an air-cargo ULD and a live-tracking globe, barcode-scanner transitions, Gemini-generated night plates and a quote form.",
+  "platform": "Web",
+  "tags": ["Web", "Landing page", "Three.js", "Logistics", "Responsive"],
+  "colors": [
+    { "name": "Night navy", "hex": "#0A0D12" },
+    { "name": "Safety orange", "hex": "#FF7A1A" },
+    { "name": "Steel", "hex": "#8B97A6" },
+    { "name": "Ink", "hex": "#EEF2F6" }
+  ],
+  "frame": "components/WebFrame.tsx",
+  "screens": [
+    { "path": "", "title": "Halyard Freight landing page", "file": "screens/Landing.tsx", "description": "Ocean, road, air and tracking chapters in 3D, scanner transitions, services and a quote form" }
+  ]
+}

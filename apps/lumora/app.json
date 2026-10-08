@@ -1,0 +1,20 @@
+{
+  "slug": "lumora",
+  "name": "Lumora",
+  "tagline": "Studio landing page with a liquid cursor-reveal hero",
+  "description": "A light, editorial landing page for a fictional design & engineering studio. A dark loader counts 000 to 100 and slides up; the hero is a full-bleed photo where moving the cursor paints a soft brush trail of a second image over the first. Below: a statement with word reveals, a We / Build / Better band, four near-black portfolio cards, hover-fill service rows, a black stats panel with scroll-driven count-up numbers, a footer with a giant watermark, a fullscreen menu with a live clock, and a request modal. Lenis smooth scroll and spring hovers on a rem grid that scales with the viewport.",
+  "platform": "Web",
+  "tags": ["Web", "Landing page", "Agency", "Studio", "Canvas", "Animation", "Responsive"],
+  "colors": [
+    { "name": "Ink", "hex": "#0A0A0A" },
+    { "name": "Burnt orange", "hex": "#B15F2C" },
+    { "name": "Copper", "hex": "#CF8047" },
+    { "name": "Surface", "hex": "#F1F0EE" },
+    { "name": "Hairline", "hex": "#E6E5E2" },
+    { "name": "Hero grey", "hex": "#C9C9C9" }
+  ],
+  "frame": "components/WebFrame.tsx",
+  "screens": [
+    { "path": "", "title": "Lumora landing page", "file": "screens/Landing.tsx", "description": "Loader, liquid-reveal hero, about, portfolio, services, stats, footer, menu and request modal" }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "outDir": "public/landing-pages/tideline-assets",
+  "rawDir": ".gemini-raw",
+  "style": "Crisp, realistic, high-contrast commercial photography. No text, letters, logos, watermarks, borders or frames.",
+  "images": [
+    { "id": "ship-aerial", "aspect": "16:9", "width": 2000, "prompt": "Straight top-down aerial drone photograph of a huge container ship sailing through deep cobalt-blue open ocean, the ship running vertically through the centre of the frame, densely stacked containers in vivid red, blue, green, orange and white, white wake foam trailing behind. Plain unbranded ship and containers." },
+    { "id": "highway", "aspect": "4:3", "width": 900, "prompt": "Aerial drone photograph of a curving multi-lane highway interchange at dusk with long-exposure white and red light trails from trucks, dark surroundings, cinematic contrast." },
+    { "id": "portrait", "aspect": "4:5", "width": 700, "prompt": "Editorial studio portrait of a fictional logistics operations director in her forties, warm confident smile, dark blazer over a white shirt, plain light grey background, soft window light, 85mm. Not a real or famous person." },
+    { "id": "cover", "aspect": "16:9", "width": 1200, "out": "cover.webp", "prompt": "Reuses ship-aerial (copy .gemini-raw/ship-aerial.png to .gemini-raw/cover.png)." }
+  ]
+}

@@ -1,0 +1,766 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CRISP &amp; CO. — Burgers, fried chicken, big salads</title>
+<meta name="description" content="Smash burgers, crunchy fried chicken and big fresh salads. Order online or come hungry.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=DM+Sans:opsz,wght@9..40,400..600&display=swap">
+<link rel="preload" as="image" href="crisp-assets/h0.webp">
+<script>
+  /* Safety net: if the WebGL module never starts, fall back to stacked chapters with their photos. */
+  window.__fallback = function () {
+    var root = document.documentElement;
+    if (root.classList.contains('no-webgl')) return;
+    root.classList.add('no-webgl');
+    document.querySelectorAll('.chapter[data-plate]').forEach(function (el) {
+      el.style.setProperty('--plate', 'url("' + el.dataset.plate + '")');
+    });
+  };
+  setTimeout(function () { if (!window.__stage) window.__fallback(); }, 8000);
+</script>
+<style>
+/* ── 1. tokens ─────────────────────────────────────────────────────────── */
+:root{
+  --bg:#120d0a; --ink:#fff4e2; --muted:#c3b29b; --accent:#ffc43d; --red:#e63b2e; --line:rgba(255,244,226,.14); --panel:#1b1410;
+  --display:"Bricolage Grotesque",system-ui,sans-serif; --body:"DM Sans",system-ui,sans-serif;
+  --pad:clamp(16px,4vw,56px);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--body);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+body{overflow-x:clip}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
+img{display:block;max-width:100%}
+
+/* ── 2. stage + track ── */
+#stage{position:fixed;inset:0;width:100vw;height:100vh;height:100lvh;display:block;z-index:0}
+#track{position:relative;z-index:1;pointer-events:none;height:calc(var(--steps,5)*100vh);height:calc(var(--steps,5)*100svh)}
+/* photos are bright: a fixed shade keeps the copy readable without dimming the food itself */
+.shade{position:fixed;inset:0;z-index:1;pointer-events:none;background:linear-gradient(0deg,rgba(18,13,10,.92) 0%,rgba(18,13,10,.55) 26%,transparent 52%),linear-gradient(180deg,rgba(18,13,10,.55),transparent 18%)}
+
+/* ── 3. chrome ── */
+.bar{position:fixed;top:0;left:0;right:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px var(--pad);border-bottom:1px solid transparent;transition:background-color .3s,border-color .3s}
+.bar.solid{background:rgba(18,13,10,.94);border-bottom-color:var(--line)}
+.brand{font:800 20px/1 var(--display);letter-spacing:-.02em}
+.brand span{color:var(--accent)}
+.nav{display:flex;gap:26px;font-size:14px;font-weight:500;color:var(--muted)}
+.nav a{transition:color .2s}
+.nav a:hover,.nav a:focus-visible{color:var(--ink)}
+.actions{display:flex;gap:10px;align-items:center}
+.cart{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border:1px solid var(--line);border-radius:999px;background:rgba(18,13,10,.4);font-size:14px;font-weight:600}
+.cart b{display:grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--accent);color:#1a1000;font-size:12px}
+.cart.bump b{animation:bump .4s cubic-bezier(.3,1.6,.5,1)}
+@keyframes bump{40%{transform:scale(1.45)}}
+.pill{padding:10px 18px;border-radius:999px;background:var(--red);color:#fff;font-weight:600;font-size:14px;border:0;transition:transform .2s,filter .2s}
+.pill:hover{transform:translateY(-1px);filter:brightness(1.08)}
+.rail{position:fixed;right:var(--pad);top:50%;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;gap:12px}
+.rail button{width:9px;height:9px;border-radius:50%;border:2px solid var(--ink);background:transparent;opacity:.55;transition:background .3s,opacity .3s,transform .3s}
+.rail button[aria-current="true"]{background:var(--accent);border-color:var(--accent);opacity:1;transform:scale(1.3)}
+
+/* ── 4. chapters ── */
+.chapters{position:fixed;inset:0;z-index:2;pointer-events:none}
+.chapter{position:absolute;left:var(--pad);bottom:clamp(36px,9vh,110px);width:min(600px,calc(100vw - 2*var(--pad)));opacity:0;visibility:hidden;will-change:opacity,transform}
+.chapter.right{left:auto;right:calc(var(--pad) + 32px);text-align:right}
+.tag{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:rgba(255,244,226,.1);backdrop-filter:blur(6px);font-size:13px;font-weight:600;letter-spacing:.02em}
+.tag i{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.chapter h2{position:relative;display:inline-block;margin:12px 0 10px;font:800 clamp(64px,12.5vw,190px)/.82 var(--display);letter-spacing:-.045em;text-shadow:0 6px 40px rgba(0,0,0,.35)}
+.price{position:absolute;top:-14px;right:calc(-1 * clamp(80px,7.6vw,104px));display:grid;place-items:center;width:clamp(74px,7vw,96px);aspect-ratio:1;border-radius:50%;background:var(--accent);color:#1a1000;font:800 clamp(14px,1.3vw,18px)/1 var(--display);letter-spacing:-.01em;text-align:center;transform:rotate(12deg);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.price small{display:block;font:600 10px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;margin-bottom:3px}
+.chapter.right .price{right:auto;left:calc(-1 * clamp(80px,7.6vw,104px));transform:rotate(-12deg)}
+.lede{max-width:40ch;color:#f0e2cb;font-size:clamp(16px,1.3vw,19px)}
+.chapter.right .lede{margin-left:auto}
+.meta{display:flex;gap:26px;margin-top:20px;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.chapter.right .meta{justify-content:flex-end}
+.meta b{display:block;margin-top:4px;font:700 20px/1 var(--display);letter-spacing:0;text-transform:none;color:var(--ink)}
+.heat{color:var(--red);letter-spacing:.1em}
+.heat s{color:rgba(255,244,226,.25);text-decoration:none}
+.chapter.intro{inset:0;width:auto;display:grid;place-content:center;text-align:center;padding:0 var(--pad)}
+.intro .kicker{font-size:14px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--accent)}
+.intro h1{margin-top:14px;font:800 clamp(64px,15vw,230px)/.8 var(--display);letter-spacing:-.05em;text-shadow:0 10px 60px rgba(0,0,0,.45)}
+.intro h1 span{color:var(--accent)}
+.intro p{margin:20px auto 0;max-width:30ch;font-size:clamp(17px,1.6vw,22px);color:#f6ead6}
+.cue{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);font-size:12px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
+.cue i{display:block;width:2px;height:38px;margin:10px auto 0;border-radius:2px;background:linear-gradient(var(--accent),transparent);transform-origin:top;animation:cue 2s ease-in-out infinite}
+@keyframes cue{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+
+/* ── 5. finale ── */
+.finale{position:relative;z-index:3;background:var(--bg);padding:clamp(72px,12vh,140px) 0 40px;border-top:1px solid var(--line)}
+.wrap{padding:0 var(--pad)}
+.eyebrow{font-size:13px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
+.finale h2{margin-top:12px;font:800 clamp(44px,7vw,104px)/.9 var(--display);letter-spacing:-.04em;max-width:14ch}
+.marquee{margin-top:48px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.marquee .row{display:flex;gap:16px;width:max-content;animation:slide 48s linear infinite}
+.marquee:hover .row{animation-play-state:paused}
+.marquee figure{width:clamp(180px,20vw,260px);aspect-ratio:4/5;border-radius:18px;overflow:hidden;background:var(--panel);transform:rotate(var(--r,0deg))}
+.marquee figure:nth-child(odd){--r:-1.5deg}
+.marquee figure:nth-child(even){--r:1.5deg}
+.marquee img{width:100%;height:100%;object-fit:cover}
+@keyframes slide{to{transform:translateX(-50%)}}
+.menu-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:20px;margin-top:96px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:transparent;font-size:14px;font-weight:600;transition:background .2s,color .2s,border-color .2s}
+.chips button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:22px;margin-top:32px}
+.dish{display:flex;flex-direction:column;border-radius:22px;overflow:hidden;background:var(--panel);border:1px solid var(--line);transition:transform .3s,border-color .3s}
+.dish:hover{transform:translateY(-4px);border-color:rgba(255,196,61,.5)}
+.dish[hidden]{display:none}
+.dish .ph{aspect-ratio:1;overflow:hidden;background:#0d0907}
+.dish .ph img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.dish:hover .ph img{transform:scale(1.06)}
+.dish .bd{display:flex;flex-direction:column;gap:6px;padding:16px 18px 18px;flex:1}
+.dish h3{font:700 22px/1.1 var(--display);letter-spacing:-.02em}
+.dish p{color:var(--muted);font-size:14px;flex:1}
+.dish .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.dish .cost{font:800 22px/1 var(--display)}
+.dish .kcal{font-size:12px;color:var(--muted)}
+.add{padding:10px 16px;border-radius:999px;border:0;background:var(--accent);color:#1a1000;font-weight:700;font-size:14px;transition:transform .15s,background .2s}
+.add:active{transform:scale(.94)}
+.add.done{background:#7ed99a}
+.order{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center;margin-top:110px;padding:clamp(28px,5vw,64px);border-radius:28px;background:radial-gradient(120% 140% at 0% 0%,#3a1a0e,var(--panel) 60%);border:1px solid var(--line)}
+.order h3{font:800 clamp(36px,5vw,72px)/.92 var(--display);letter-spacing:-.04em}
+.order p{margin-top:14px;color:var(--muted);max-width:40ch}
+.order .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.big{padding:16px 26px;font-size:16px}
+.ghost{padding:16px 26px;border-radius:999px;border:1px solid var(--line);background:transparent;font-weight:600}
+.info{display:grid;gap:16px}
+.info div{padding:16px 18px;border-radius:16px;background:rgba(255,244,226,.05)}
+.info b{display:block;font:700 17px/1.2 var(--display)}
+.info span{color:var(--muted);font-size:14px}
+.foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:90px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:24px;z-index:9;transform:translate(-50%,140%);max-width:calc(100vw - 32px);padding:13px 20px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:600;font-size:14px;box-shadow:0 12px 40px rgba(0,0,0,.4);visibility:hidden;transition:transform .35s cubic-bezier(.3,1.4,.5,1),visibility 0s .35s}
+.toast.show{transform:translate(-50%,0);visibility:visible;transition-delay:0s}
+[data-rv]{opacity:0;transform:translateY(26px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+[data-rv].in{opacity:1;transform:none}
+
+/* ── 6. responsive ── */
+@media (max-width:900px){ .order{grid-template-columns:1fr} }
+@media (max-width:767px){
+  .nav,.rail,.pill.top{display:none}
+  .chapter,.chapter.right{left:var(--pad);right:auto;text-align:left;bottom:max(26px,env(safe-area-inset-bottom))}
+  .chapter.right .meta{justify-content:flex-start}
+  .chapter.right .lede{margin-left:0}
+  .price,.chapter.right .price{top:-58px;left:auto;right:-8px;width:64px;transform:rotate(12deg)}  /* above the word, not over it */
+  .meta{gap:18px}
+  .meta b{font-size:17px}
+}
+@media (max-height:560px){            /* short screens: landscape phones, small windows */
+  .intro .kicker{font-size:11px}
+  .intro h1{font-size:clamp(44px,10vw,110px)}
+  .intro p{margin-top:10px;font-size:15px}
+  .cue{display:none}
+  .chapter h2{font-size:clamp(44px,8vw,110px);margin:8px 0 6px}
+  .lede{font-size:14px}
+  .meta{margin-top:10px}
+  .meta b{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){
+  [data-rv]{transition:none;opacity:1;transform:none}
+  .cue i{animation:none}
+  .marquee{overflow-x:auto}
+  .marquee .row{animation:none}
+}
+
+/* ── 7. no-WebGL fallback ── */
+html.no-webgl #stage,html.no-webgl #track,html.no-webgl .rail,html.no-webgl .shade{display:none}
+html.no-webgl .chapters{position:static}
+html.no-webgl .chapter{position:relative;inset:auto;opacity:1!important;visibility:visible!important;transform:none!important;width:auto;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding:96px var(--pad) 56px;background:linear-gradient(transparent 35%,var(--bg)),var(--plate,none) center/cover no-repeat}
+html.no-webgl .chapter.right{text-align:right;align-items:flex-end}
+html.no-webgl .chapter.intro{justify-content:center}
+html.no-webgl .chapter h2{align-self:inherit}
+html.no-webgl .price,html.no-webgl .chapter.right .price{position:relative;inset:auto;display:inline-grid;vertical-align:top;margin:0 12px}
+</style>
+<noscript><style>
+  #stage,#track,.rail,.shade{display:none}.chapters{position:static}
+  .chapter{position:relative;inset:auto;opacity:1;visibility:visible;width:auto;min-height:100svh;padding:96px var(--pad) 56px}
+  [data-rv]{opacity:1;transform:none}
+</style></noscript>
+<script type="importmap">
+  { "imports": { "three": "https://unpkg.com/three@0.169.0/build/three.module.js" } }
+</script>
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+<div class="shade" aria-hidden="true"></div>
+
+<header class="bar">
+  <a class="brand" href="#top" data-go="0" aria-label="Crisp &amp; Co. — back to the start">CRISP <span>&amp;</span> CO.</a>
+  <nav class="nav" aria-label="Menu sections">
+    <a href="#smash" data-go="1">Burgers</a>
+    <a href="#crunch" data-go="2">Chicken</a>
+    <a href="#fresh" data-go="3">Salads</a>
+    <a href="#sip" data-go="4">Sides</a>
+  </nav>
+  <div class="actions">
+    <a class="cart" href="#menu" data-go="finale" aria-label="Cart, 0 items">Cart <b id="cart-count">0</b></a>
+    <button class="pill top" type="button" data-order>Order now</button>
+  </div>
+</header>
+<nav class="rail" aria-label="Progress"></nav>
+
+<main>
+  <!--
+    Pattern C — image stage. One .chapter per scroll step; the first is the intro.
+      data-plate       the hero photo (also the no-WebGL background)
+      data-focus       x position (0–1) of the food in the photo, kept in view when the screen is narrower than the photo
+      data-particles   procedural particles in front of the photo: sesame | crumbs | leaves | drops | bubbles | ice
+      data-cards       detail photos floating in depth (ids in crisp-assets/)
+      data-transition  how the chapter arrives: zoom | melt | ripple | iris
+  -->
+  <div class="chapters">
+    <section class="chapter intro" id="top" data-plate="crisp-assets/h0.webp" data-focus="0.5" data-particles="sesame crumbs">
+      <div class="kicker">Burgers · Fried chicken · Big salads</div>
+      <h1>CRISP <span>&amp;</span> CO.</h1>
+      <p>Smashed to order, fried till it crackles, tossed fresh all day.</p>
+      <div class="cue">Scroll for the good stuff<i></i></div>
+    </section>
+
+    <section class="chapter" id="smash" data-transition="zoom" data-plate="crisp-assets/h1.webp" data-focus="0.7" data-particles="sesame" data-cards="cheese-pull patty-grill">
+      <div class="tag"><i></i>01 · Burgers</div><br>
+      <h2>SMASH<span class="price"><span><small>from</small>$8.90</span></span></h2>
+      <p class="lede">Two thin patties smashed hard on a screaming-hot griddle, American cheese melted right on, toasted brioche.</p>
+      <div class="meta"><div>Calories<b>780</b></div><div>Heat<b class="heat">●<s>●●</s></b></div><div>Ready in<b>6 min</b></div></div>
+    </section>
+
+    <section class="chapter right" id="crunch" data-transition="melt" data-plate="crisp-assets/h2.webp" data-focus="0.3" data-particles="crumbs" data-cards="chicken-crunch honey-drizzle">
+      <div class="tag"><i></i>02 · Fried chicken</div><br>
+      <h2>CRUNCH<span class="price"><span><small>from</small>$9.40</span></span></h2>
+      <p class="lede">Buttermilk-brined for 24 hours, double-dredged, fried till it crackles — then a ribbon of hot honey.</p>
+      <div class="meta"><div>Calories<b>920</b></div><div>Heat<b class="heat">●●<s>●</s></b></div><div>Ready in<b>8 min</b></div></div>
+    </section>
+
+    <section class="chapter" id="fresh" data-transition="ripple" data-plate="crisp-assets/h3.webp" data-focus="0.7" data-particles="leaves drops" data-cards="avocado-greens">
+      <div class="tag"><i></i>03 · Salads</div><br>
+      <h2>FRESH<span class="price"><span><small>from</small>$10.80</span></span></h2>
+      <p class="lede">Big bowls of cold, crisp greens, ripe avocado and grilled chicken, tossed to order with house dressings.</p>
+      <div class="meta"><div>Calories<b>520</b></div><div>Heat<b class="heat"><s>●●●</s></b></div><div>Ready in<b>4 min</b></div></div>
+    </section>
+
+    <section class="chapter right" id="sip" data-transition="iris" data-plate="crisp-assets/h4.webp" data-focus="0.3" data-particles="bubbles ice" data-cards="lemonade-pour">
+      <div class="tag"><i></i>04 · Sides &amp; drinks</div><br>
+      <h2>SIP<span class="price"><span><small>from</small>$3.50</span></span></h2>
+      <p class="lede">Skin-on fries, salted the second they leave the oil, and lemonade squeezed fresh every morning.</p>
+      <div class="meta"><div>Calories<b>410</b></div><div>Heat<b class="heat"><s>●●●</s></b></div><div>Ready in<b>2 min</b></div></div>
+    </section>
+  </div>
+
+  <div id="track" aria-hidden="true"></div>
+
+  <section class="finale" id="finale">
+    <div class="wrap">
+      <div class="eyebrow" data-rv>Made to order</div>
+      <h2 data-rv>Hungry yet? Pick your crunch.</h2>
+    </div>
+
+    <div class="marquee" data-rv aria-label="From the kitchen">
+      <div class="row">
+        <figure><img src="crisp-assets/cheese-pull.webp" alt="Cheese pulling from a smash burger" loading="lazy" decoding="async" width="900" height="1117"></figure>
+        <figure><img src="crisp-assets/chicken-crunch.webp" alt="Crispy fried chicken breaking open" loading="lazy" decoding="async" width="900" height="1117"></figure>
+        <figure><img src="crisp-assets/avocado-greens.webp" alt="Sliced avocado over fresh greens" loading="lazy" decoding="async" width="900" height="1117"></figure>
+        <figure><img src="crisp-assets/patty-grill.webp" alt="Patties smashed on the griddle" loading="lazy" decoding="async" width="900" height="1117"></figure>
+        <figure><img src="crisp-assets/honey-drizzle.webp" alt="Honey drizzled over wings" loading="lazy" decoding="async" width="900" height="1117"></figure>
+        <figure><img src="crisp-assets/lemonade-pour.webp" alt="Lemonade poured over ice" loading="lazy" decoding="async" width="900" height="1117"></figure>
+      </div>
+    </div>
+
+    <div class="wrap" id="menu">
+      <div class="menu-head" data-rv>
+        <div><div class="eyebrow">The menu</div><h2 style="font-size:clamp(36px,5vw,64px)">Everything, all day.</h2></div>
+        <div class="chips" role="group" aria-label="Filter the menu">
+          <button type="button" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" data-filter="burger" aria-pressed="false">Burgers</button>
+          <button type="button" data-filter="chicken" aria-pressed="false">Chicken</button>
+          <button type="button" data-filter="salad" aria-pressed="false">Salads</button>
+          <button type="button" data-filter="side" aria-pressed="false">Sides</button>
+        </div>
+      </div>
+
+      <div class="menu">
+        <article class="dish" data-cat="burger" data-name="Classic Smash" data-price="8.90" data-rv>
+          <div class="ph"><img src="crisp-assets/m-classic.webp" alt="Classic smash cheeseburger" loading="lazy" decoding="async" width="800" height="800"></div>
+          <div class="bd"><h3>Classic Smash</h3><p>Single patty, American cheese, lettuce, tomato, house sauce.</p>
+            <div class="row"><div><div class="cost">$8.90</div><div class="kcal">780 kcal</div></div><button class="add" type="button">Add +</button></div></div>
+        </article>
+        <article class="dish" data-cat="burger" data-name="Double Smash" data-price="11.50" data-rv>
+          <div class="ph"><img src="crisp-assets/m-double.webp" alt="Double smash burger with caramelised onions" loading="lazy" decoding="async" width="800" height="800"></div>
+          <div class="bd"><h3>Double Smash</h3><p>Two patties, double cheese, caramelised onions, pickles.</p>
+            <div class="row"><div><div class="cost">$11.50</div><div class="kcal">1,040 kcal</div></div><button class="add" type="button">Add +</button></div></div>
+        </article>
+        <article class="dish" data-cat="burger chicken" data-name="Hot Honey Chicken Burger" data-price="10.20" data-rv>
+          <div class="ph"><img src="crisp-assets/m-spicy.webp" alt="Spicy crispy chicken burger" loading="lazy" decoding="async" width="800" height="800"></div>
+          <div class="bd"><h3>Hot Honey Chicken</h3><p>Crispy thigh, chili honey, slaw and pickles on brioche.</p>
+            <div class="row"><div><div class="cost">$10.20</div><div class="kcal">860 kcal</div></div><button class="add" type="button">Add +</button></div></div>
+        </article>
+        <article class="dish" data-cat="chicken" data-name="Crispy 6-Piece" data-price="12.90" data-rv>
+          <div class="ph"><img src="crisp-assets/m-crispy6.webp" alt="Six pieces of crispy fried chicken" loading="lazy" decoding="async" width="800" height="800"></div>
+          <div class="bd"><h3>Crispy 6-Piece</h3><p>Mixed pieces, buttermilk-brined, with two dips.</p>
+            <div class="row"><div><div class="cost">$12.90</div><div class="kcal">1,280 kcal</div></div><button class="add" type="button">Add +</button></div></div>
+        </article>
+        <article class="dish" data-cat="chicken" data-name="Honey Wings" data-price="9.40" data-rv>
+          <div class="ph"><img src="crisp-assets/m-wings.webp" alt="Honey glazed chicken wings with sesame" loading="lazy" decoding="async" width="800" height="800"></div>
+          <div class="bd"><h3>Honey Wings</h3><p>Eight wings glazed in hot honey, sesame and scallion.</p>
+            <div class="row"><div><div class="cost">$9.40</div><div class="kcal">920 kcal</div></div><button class="add" type="button">Add +</button></div></div>
+        </article>
+        <article class="dish" data-cat="salad" data-name="Caesar Crunch" data-price="10.80" data-rv>
+          <div class="ph"><img src="crisp-assets/m-caesar.webp" alt="Caesar salad with crispy chicken and croutons" loading="lazy" decoding="async" width="800" height="800"></div>
+          <div class="bd"><h3>Caesar Crunch</h3><p>Romaine, crispy chicken, sourdough croutons, parmesan.</p>
+            <div class="row"><div><div class="cost">$10.80</div><div class="kcal">640 kcal</div></div><button class="add" type="button">Add +</button></div></div>
+        </article>
+        <article class="dish" data-cat="salad" data-name="Harvest Bowl" data-price="11.20" data-rv>
+          <div class="ph"><img src="crisp-assets/m-harvest.webp" alt="Harvest bowl with quinoa, sweet potato, kale and avocado" loading="lazy" decoding="async" width="800" height="800"></div>
+          <div class="bd"><h3>Harvest Bowl</h3><p>Quinoa, roast sweet potato, kale, avocado, pomegranate.</p>
+            <div class="row"><div><div class="cost">$11.20</div><div class="kcal">520 kcal</div></div><button class="add" type="button">Add +</button></div></div>
+        </article>
+        <article class="dish" data-cat="side" data-name="Fries &amp; Lemonade" data-price="5.90" data-rv>
+          <div class="ph"><img src="crisp-assets/m-fries.webp" alt="Fries and a glass of iced lemonade" loading="lazy" decoding="async" width="800" height="800"></div>
+          <div class="bd"><h3>Fries &amp; Lemonade</h3><p>Skin-on fries and a fresh-squeezed lemonade.</p>
+            <div class="row"><div><div class="cost">$5.90</div><div class="kcal">410 kcal</div></div><button class="add" type="button">Add +</button></div></div>
+        </article>
+      </div>
+
+      <div class="order" data-rv>
+        <div>
+          <h3>Hot, fast, at your door.</h3>
+          <p>Order ahead for pickup in 10 minutes, or get it delivered across the city — still crunchy, promise.</p>
+          <div class="cta"><button class="pill big" type="button" data-order>Order now</button><a class="ghost" href="#menu" data-go="finale">See the menu</a></div>
+        </div>
+        <div class="info">
+          <div><b>Open every day</b><span>10:30 – 23:00 · Fri &amp; Sat till 02:00</span></div>
+          <div><b>District 1 · Thao Dien · Hanoi Old Quarter</b><span>Dine in, pickup or delivery</span></div>
+          <div><b>Delivery under 30 min</b><span>Free over $25 within 5 km</span></div>
+        </div>
+      </div>
+
+      <footer class="foot"><span>© Crisp &amp; Co.</span><span>Demo page — not a real restaurant</span><span>Burgers · Fried chicken · Big salads</span></footer>
+    </div>
+  </section>
+</main>
+<div class="toast" role="status" aria-live="polite"></div>
+
+<script type="module">
+import * as THREE from 'three';
+
+const root = document.documentElement;
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canvas = document.getElementById('stage');
+const track = document.getElementById('track');
+const els = [...document.querySelectorAll('.chapter')];
+const M = els.length;
+const HOLD = 0.5;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+root.style.setProperty('--steps', M);
+
+/* ── reveal-on-scroll ── */
+const rv = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) { e.target.classList.add('in'); rv.unobserve(e.target); }
+}), { rootMargin: '0px 0px -8% 0px' });
+document.querySelectorAll('[data-rv]').forEach(el => rv.observe(el));
+
+/* ── marquee: duplicate the row once so it loops seamlessly ── */
+const row = document.querySelector('.marquee .row');
+[...row.children].forEach(f => { const c = f.cloneNode(true); c.setAttribute('aria-hidden', 'true'); c.querySelector('img').alt = ''; row.append(c); });
+
+/* ── cart (UI only — nothing is sent) ── */
+const toast = document.querySelector('.toast');
+let toastTimer = 0;
+function say(msg) { toast.textContent = msg; toast.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('show'), 2600); }
+const cart = [];
+const cartLink = document.querySelector('.cart'), cartCount = document.getElementById('cart-count');
+const money = n => `$${n.toFixed(2)}`;
+document.querySelectorAll('.add').forEach(btn => btn.addEventListener('click', () => {
+  const dish = btn.closest('.dish');
+  cart.push({ name: dish.dataset.name, price: Number(dish.dataset.price) });
+  cartCount.textContent = cart.length;
+  cartLink.setAttribute('aria-label', `Cart, ${cart.length} item${cart.length > 1 ? 's' : ''}`);
+  cartLink.classList.remove('bump'); void cartLink.offsetWidth; cartLink.classList.add('bump');
+  btn.textContent = 'Added ✓'; btn.classList.add('done');
+  setTimeout(() => { btn.textContent = 'Add +'; btn.classList.remove('done'); }, 1200);
+  say(`${dish.dataset.name} added — ${cart.length} item${cart.length > 1 ? 's' : ''} in your cart`);
+}));
+document.querySelectorAll('[data-order]').forEach(b => b.addEventListener('click', () => {
+  const total = cart.reduce((s, i) => s + i.price, 0);
+  say(cart.length ? `Demo checkout — ${cart.length} item${cart.length > 1 ? 's' : ''} · ${money(total)}` : 'Your cart is empty — add something crunchy first');
+}));
+
+/* ── menu filter ── */
+const chips = document.querySelectorAll('.chips button');
+chips.forEach(chip => chip.addEventListener('click', () => {
+  chips.forEach(c => c.setAttribute('aria-pressed', String(c === chip)));
+  const f = chip.dataset.filter;
+  document.querySelectorAll('.dish').forEach(d => { d.hidden = f !== 'all' && !d.dataset.cat.split(' ').includes(f); });
+}));
+
+/* ── header turns solid over the finale ── */
+const bar = document.querySelector('.bar'), finale = document.getElementById('finale');
+const solidBar = () => bar.classList.toggle('solid', finale.getBoundingClientRect().top < bar.offsetHeight);
+addEventListener('scroll', solidBar, { passive: true }); solidBar();
+
+/* ── navigation: data-go="<chapter index>" | "finale" ── */
+let step = Math.max(1, track.offsetHeight / M);
+function go(target) {
+  const behavior = REDUCE ? 'auto' : 'smooth';
+  if (target === 'finale') return document.getElementById('menu').scrollIntoView({ behavior });
+  const i = Number(target);
+  if (root.classList.contains('no-webgl')) return els[i].scrollIntoView({ behavior });
+  window.scrollTo({ top: i === 0 ? 0 : (i + 0.15) * step, behavior });
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-go]');
+  if (a) { e.preventDefault(); go(a.dataset.go); }
+});
+const rail = document.querySelector('.rail');
+const dots = els.map((el, i) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.dataset.go = i;
+  b.setAttribute('aria-label', (el.querySelector('h1,h2')?.firstChild?.textContent || `Chapter ${i}`).trim());
+  rail.append(b); return b;
+});
+
+/* ── renderer ── */
+let renderer = null;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); }
+catch (err) { console.warn('WebGL unavailable, using the static layout', err); }
+if (!renderer) window.__fallback();
+else { window.__stage = true; start(renderer); }
+
+function start(renderer) {
+  const css = getComputedStyle(root);
+  const BG = new THREE.Color(css.getPropertyValue('--bg').trim());
+  const ACCENT = new THREE.Color(css.getPropertyValue('--accent').trim());
+  renderer.toneMapping = THREE.NoToneMapping;          // photos are the hero: keep their colours exact
+
+  const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 60);
+  camera.position.set(0, 0, 7);
+  const loader = new THREE.TextureLoader();
+  const view = { w: 1, h: 1, aspect: 1, portrait: false };
+  const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+  let dirty = true;
+  const tanHalf = () => Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  const halfH = z => tanHalf() * (camera.position.z - z);
+
+  function photo(url, onLoad) {
+    const mat = new THREE.MeshBasicMaterial({ toneMapped: false });
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat);
+    mesh.visible = false; mesh.userData.aspect = 16 / 9;
+    loader.load(url, tex => {
+      tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+      mat.map = tex; mat.needsUpdate = true; mesh.userData.aspect = tex.image.width / tex.image.height;
+      mesh.visible = true; onLoad?.(); dirty = true;
+    }, undefined, () => console.warn('missing image', url));
+    return mesh;
+  }
+
+  /* ── particles: procedural, instanced, no image cut-outs ── */
+  function leafGeometry() {
+    const g = new THREE.PlaneGeometry(0.36, 0.2, 8, 2), p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), u = x / 0.18;
+      p.setY(i, y * (1 - u * u * 0.85));                 // taper to a leaf
+      p.setZ(i, -u * u * 0.06 + Math.abs(y) * 0.25);      // curl along the midrib
+    }
+    g.computeVertexNormals(); return g;
+  }
+  const PARTICLES = {
+    sesame: { n: 70, fall: 0.35, spin: 1.4, geo: () => { const g = new THREE.SphereGeometry(0.05, 10, 8); g.scale(1, 0.45, 0.62); return g; }, mat: () => new THREE.MeshStandardMaterial({ color: '#f2e1b4', roughness: 0.55 }) },
+    crumbs: { n: 80, fall: 0.45, spin: 2.2, geo: () => new THREE.IcosahedronGeometry(0.055, 0), mat: () => new THREE.MeshStandardMaterial({ color: '#d99a35', roughness: 0.85, flatShading: true }) },
+    leaves: { n: 30, fall: 0.22, spin: 0.9, sway: 0.5, geo: leafGeometry, mat: () => new THREE.MeshStandardMaterial({ color: '#6cbf45', roughness: 0.55, side: THREE.DoubleSide }) },
+    drops: { n: 40, fall: 0.6, sprite: 'drop', size: 0.13 },
+    bubbles: { n: 60, fall: -0.4, sway: 0.3, sprite: 'bubble', size: 0.17 },
+    ice: { n: 10, fall: -0.22, spin: 0.8, geo: () => new THREE.BoxGeometry(0.22, 0.22, 0.22), mat: () => new THREE.MeshStandardMaterial({ color: '#e6f6ff', roughness: 0.12, transparent: true, opacity: 0.5 }) },
+  };
+  /* liquid particles are camera-facing sprites: a bright rim and a clear centre read as a droplet or bubble */
+  const spriteCache = {};
+  function spriteTexture(kind) {
+    if (spriteCache[kind]) return spriteCache[kind];
+    const c = document.createElement('canvas'); c.width = c.height = 128;
+    const g = c.getContext('2d');
+    const ring = g.createRadialGradient(64, 64, kind === 'bubble' ? 40 : 18, 64, 64, 62);
+    ring.addColorStop(0, 'rgba(255,255,255,0)');
+    ring.addColorStop(0.75, kind === 'bubble' ? 'rgba(255,248,225,.55)' : 'rgba(225,245,255,.5)');
+    ring.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = ring; g.fillRect(0, 0, 128, 128);
+    g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.ellipse(46, 42, 10, 6, -0.6, 0, 7); g.fill();   // highlight
+    return (spriteCache[kind] = new THREE.CanvasTexture(c));
+  }
+  function particles(kind) {
+    const spec = PARTICLES[kind]; if (!spec) return null;
+    const n = Math.round(spec.n * (view.portrait ? 0.55 : 1));
+    const mesh = spec.sprite
+      ? new THREE.InstancedMesh(new THREE.PlaneGeometry(spec.size, spec.size), new THREE.MeshBasicMaterial({ map: spriteTexture(spec.sprite), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }), n)
+      : new THREE.InstancedMesh(spec.geo(), spec.mat(), n);
+    const zRange = spec.sprite ? 2 : 3.2;                             // sprites stay further back so none blow up near the lens
+    const seeds = Array.from({ length: n }, () => ({
+      x: (Math.random() - 0.5) * 12, y: (Math.random() - 0.5) * 9, z: Math.random() * zRange - 0.4,
+      v: 0.6 + Math.random() * 0.8, s: 0.6 + Math.random() * 0.9, ph: Math.random() * 6.28,
+      ax: new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize(),
+    }));
+    const o = new THREE.Object3D();
+    return {
+      mesh,
+      update(local, time) {
+        for (let i = 0; i < n; i++) {
+          const p = seeds[i];
+          let y = p.y - spec.fall * p.v * time - local * 2.2;            // scrolling pushes them past faster
+          y = ((y + 4.5) % 9 + 9) % 9 - 4.5;                               // wrap inside the frame
+          o.position.set(p.x + Math.sin(time * (spec.sway || 0.3) + p.ph) * 0.25, y, p.z);
+          if (spec.sprite) o.quaternion.copy(camera.quaternion);
+          else o.quaternion.setFromAxisAngle(p.ax, p.ph + time * spec.spin * p.v);
+          o.scale.setScalar(p.s);
+          o.updateMatrix(); mesh.setMatrixAt(i, o.matrix);
+        }
+        mesh.instanceMatrix.needsUpdate = true;
+      },
+    };
+  }
+
+  /* ── photo cards floating in depth ── */
+  function card(id) {
+    const g = new THREE.Group();
+    const frame = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.36), new THREE.MeshBasicMaterial({ color: '#fff4e2', toneMapped: false }));
+    const pic = photo(`crisp-assets/${id}.webp`);
+    pic.scale.set(1, 1.25, 1); pic.position.z = 0.002;
+    g.add(frame, pic);
+    return g;
+  }
+
+  /* ── one scene per chapter: photo plane + particles + cards ── */
+  function buildPhoto(el) {
+    const scene = new THREE.Scene(); scene.background = BG;
+    scene.add(new THREE.AmbientLight('#ffe9cc', 1.1));
+    const key = new THREE.DirectionalLight('#fff2dc', 2.2); key.position.set(-3, 4, 5); scene.add(key);
+    const rim = new THREE.DirectionalLight(ACCENT, 1.6); rim.position.set(4, -1, -3); scene.add(rim);
+
+    const focus = Number(el.dataset.focus ?? 0.5);
+    const bg = photo(el.dataset.plate, () => fit()); bg.position.z = -4; scene.add(bg);
+
+    const parts = (el.dataset.particles || '').split(/\s+/).map(particles).filter(Boolean);
+    parts.forEach(p => scene.add(p.mesh));
+
+    const cards = (el.dataset.cards || '').split(/\s+/).filter(Boolean).map(card);
+    cards.forEach(c => scene.add(c));
+    const side = el.classList.contains('right') ? 1 : -1;        // the side the copy is on
+    const slots = [];
+
+    function fit() {
+      // cover the frustum at z = -4, with 10% to spare for Ken Burns and parallax; keep the food in view
+      const vh = 2 * halfH(-4) * 1.1, vw = vh * view.aspect, ia = bg.userData.aspect;
+      let w = vw, h = vw / ia; if (h < vh) { h = vh; w = vh * ia; }
+      bg.userData.w = w; bg.userData.h = h;
+      bg.userData.x = clamp((0.5 - focus) * w, -(w - vw) / 2, (w - vw) / 2);
+      // card slots: one above the copy, one low on the food side; one small card on phones
+      slots.length = 0;
+      cards.forEach((c, i) => {
+        const z = i === 0 ? 1.2 : 1.9, hh = halfH(z), hw = hh * view.aspect;
+        if (view.portrait) {
+          c.visible = i === 0;
+          slots.push({ x: -hw * 0.48, y: hh * 0.52, z, r: 0.07, s: 0.62 });
+        } else {
+          c.visible = true;
+          slots.push(i === 0
+            ? { x: side * hw * 0.52, y: hh * 0.26, z, r: -side * 0.08, s: Math.min(1, hw * 0.28) }
+            : { x: -side * hw * 0.8, y: -hh * 0.42, z, r: side * 0.07, s: Math.min(0.85, hw * 0.24) });
+        }
+      });
+    }
+
+    return {
+      scene, fit,
+      update(local, time) {
+        const kb = 1.04 - local * 0.04;                               // Ken Burns: slow push-in through the chapter
+        bg.scale.set((bg.userData.w || 1) * kb, (bg.userData.h || 1) * kb, 1);
+        bg.position.set((bg.userData.x || 0) - pointer.x * 0.25, -pointer.y * 0.15 + local * 0.25, -4);
+        parts.forEach(p => p.update(local, time));
+        cards.forEach((c, i) => {
+          const s = slots[i]; if (!s) return;
+          c.position.set(s.x + pointer.x * 0.15 * (i + 1), s.y + local * (view.portrait ? 0.7 : 1.6) + Math.sin(time * 0.9 + i) * 0.06, s.z);
+          c.rotation.set(pointer.y * 0.1, -pointer.x * 0.12, s.r + Math.sin(time * 0.6 + i) * 0.02);
+          c.scale.setScalar(s.s);
+        });
+      },
+    };
+  }
+
+  const scenes = new Array(M);
+  function sceneFor(i) {
+    if (!scenes[i]) {
+      scenes[i] = buildPhoto(els[i]);
+      scenes[i].fit();
+      renderer.compileAsync?.(scenes[i].scene, camera);
+    }
+    return scenes[i];
+  }
+
+  /* ── transitions chosen for this page (GLSL from the skill's transitions-lab #tx-lib) ── */
+  const TX = ['zoom', 'melt', 'ripple', 'iris'];
+  const TX_GLSL = /* glsl */`
+    uniform sampler2D tA, tB; uniform float uMix, uTime, uAspect; uniform vec2 uCenter; uniform vec3 uGlow; uniform int uKind;
+    varying vec2 vUv;
+    vec3 A(vec2 uv){ return texture2D(tA, clamp(uv, 0.0, 1.0)).rgb; }
+    vec3 B(vec2 uv){ return texture2D(tB, clamp(uv, 0.0, 1.0)).rgb; }
+    float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+    float noise(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
+      return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y); }
+    vec3 tx_crossfade(vec2 uv, float t){ return mix(A(uv), B(uv), t); }
+    vec3 tx_melt(vec2 uv, float t){
+      float n1 = noise(vec2(uv.x * 7.0 * uAspect, 0.0)), n2 = noise(vec2(uv.x * 18.0 * uAspect, 3.0));
+      float drip = n1 * 0.3 + pow(n2, 3.0) * 0.55;                                   // smooth sheet + a few long rounded drips
+      float depth = 1.0 - uv.y, h = t * 1.7 - drip * 0.7;
+      float inB = smoothstep(h + 0.004, h - 0.004, depth);
+      vec2 ua = uv + vec2(0.0, 0.06 * t * smoothstep(0.15, 0.0, abs(depth - h)));
+      vec2 ub = vec2(uv.x, uv.y - (1.0 - t) * 0.12);
+      float rim = 1.0 - smoothstep(0.0, 0.02, abs(depth - h));
+      return mix(A(ua), B(ub), inB) + uGlow * rim * 0.9 + vec3(pow(rim, 6.0) * 0.4);
+    }
+    vec3 tx_iris(vec2 uv, float t){
+      vec2 p = (uv - uCenter) * vec2(uAspect, 1.0);
+      float r = length(p), e = t * t * (3.0 - 2.0 * t);
+      float R = e * (length(vec2(uAspect, 1.0)) + 0.1) + sin(atan(p.y, p.x) * 7.0 + uTime * 2.0) * 0.05 * t * (1.0 - t);
+      float inB = smoothstep(R + 0.004, R - 0.004, r);
+      vec2 ub = uCenter + (uv - uCenter) / (1.0 + 0.12 * (1.0 - t));
+      float ring = (1.0 - smoothstep(0.0, 0.025, abs(r - R))) * step(0.001, t) * step(t, 0.999);
+      return mix(A(uv) * (1.0 - 0.35 * t), B(ub), inB) + uGlow * ring * 1.2;
+    }
+    vec3 tx_ripple(vec2 uv, float t){
+      vec2 p = (uv - uCenter) * vec2(uAspect, 1.0);
+      float r = length(p);
+      vec2 dir = r > 0.0 ? p / r : vec2(0.0);
+      float front = mix(-0.2, length(vec2(uAspect, 1.0)) + 0.2, t);
+      float near = smoothstep(0.35, 0.0, abs(r - front));
+      float wave = sin(r * 38.0 - t * 28.0) * 0.018 * sin(t * 3.14159);
+      vec2 off = dir / vec2(uAspect, 1.0) * wave * near;
+      float inB = smoothstep(front + 0.05, front - 0.15, r);
+      return mix(A(uv + off), B(uv - off), inB) + vec3(pow(near, 4.0) * abs(wave) * 6.0);
+    }
+    vec3 tx_zoom(vec2 uv, float t){
+      float e = t * t * (3.0 - 2.0 * t), k = smoothstep(0.35, 0.65, t), blur = 0.08 * sin(t * 3.14159);
+      float sa = 1.0 + e * 0.6, sb = 1.35 - e * 0.35;
+      vec3 a = vec3(0.0), b = vec3(0.0);
+      for (int i = 0; i < 8; i++) {
+        float f = float(i) / 7.0;
+        a += A(uCenter + (uv - uCenter) / (sa + blur * f));
+        b += B(uCenter + (uv - uCenter) / (sb + blur * f));
+      }
+      return mix(a, b, k) / 8.0 + vec3(pow(sin(t * 3.14159), 16.0) * 0.18);
+    }`;
+  const rtOpts = { type: THREE.HalfFloatType, samples: 4 };
+  const rtA = new THREE.WebGLRenderTarget(1, 1, rtOpts), rtB = new THREE.WebGLRenderTarget(1, 1, rtOpts);
+  const uniforms = {
+    tA: { value: rtA.texture }, tB: { value: rtB.texture }, uMix: { value: 0 }, uTime: { value: 0 }, uAspect: { value: 1 },
+    uCenter: { value: new THREE.Vector2(0.5, 0.5) }, uGlow: { value: ACCENT.clone().multiplyScalar(1.6) }, uKind: { value: 0 },
+  };
+  const post = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+    uniforms, depthTest: false, depthWrite: false,
+    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+    fragmentShader: /* glsl */`${TX_GLSL}
+      vec3 run(vec2 uv, float t){
+        ${TX.map((n, i) => `if (uKind == ${i}) return tx_${n}(uv, t);`).join('\n        ')}
+        return tx_crossfade(uv, t);
+      }
+      void main(){
+        gl_FragColor = vec4(run(vUv, uMix), 1.0);
+        #include <colorspace_fragment>
+      }`,
+  }));
+  const postScene = new THREE.Scene(); postScene.add(post);
+  const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+  /* how chapter i arrives, starting from the food (data-focus) */
+  function arrive(i) {
+    const el = els[i];
+    uniforms.uKind.value = REDUCE ? -1 : Math.max(0, TX.indexOf(el.dataset.transition));
+    const f = Number(el.dataset.focus ?? 0.5);
+    uniforms.uCenter.value.set(view.portrait ? 0.5 : f, view.portrait ? 0.62 : 0.55);
+  }
+
+  function resize() {
+    const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
+    const dpr = Math.min(devicePixelRatio || 1, w < 768 ? 1.5 : 2);
+    renderer.setPixelRatio(dpr); renderer.setSize(w, h, false);
+    rtA.setSize(Math.round(w * dpr), Math.round(h * dpr)); rtB.setSize(Math.round(w * dpr), Math.round(h * dpr));
+    Object.assign(view, { w, h, aspect: w / h, portrait: w / h < 0.9 });
+    camera.aspect = view.aspect; camera.fov = view.portrait ? 42 : 35; camera.updateProjectionMatrix();
+    uniforms.uAspect.value = view.aspect;
+    scenes.forEach(s => s && s.fit());
+    step = Math.max(1, track.offsetHeight / M); readScroll(); dirty = true;
+  }
+  new ResizeObserver(resize).observe(canvas);
+  addEventListener('resize', resize);
+
+  let sTarget = 0, sCur = 0;
+  function readScroll() { sTarget = clamp(scrollY / step || 0, 0, M - 1); dirty = true; }
+  addEventListener('scroll', readScroll, { passive: true });
+  addEventListener('pointermove', e => {
+    pointer.tx = e.clientX / innerWidth * 2 - 1; pointer.ty = -(e.clientY / innerHeight * 2 - 1); dirty = true;
+  }, { passive: true });
+
+  const shown = new Array(M).fill(-1);
+  let active = -1, stageOpacity = 1;
+  function overlay(s) {
+    for (let i = 0; i < M; i++) {
+      const d = s - i - (i === 0 ? 0 : 0.15);
+      let o = clamp(1 - Math.abs(d) / 0.45);
+      if ((i === 0 && d < 0) || (i === M - 1 && d > 0)) o = 1;
+      if (Math.abs(o - shown[i]) < 0.002) continue;
+      shown[i] = o;
+      const el = els[i];
+      el.style.opacity = o.toFixed(3);
+      el.style.visibility = o > 0 ? 'visible' : 'hidden';
+      el.style.transform = REDUCE ? '' : `translate3d(0, ${(-d * 56).toFixed(1)}px, 0) scale(${(1 + Math.max(0, -d) * 0.06).toFixed(3)})`;
+    }
+    const a = clamp(Math.floor(s + 0.35), 0, M - 1);
+    if (a !== active) { dots[active]?.removeAttribute('aria-current'); dots[a].setAttribute('aria-current', 'true'); active = a; }
+  }
+
+  let raf = 0, running = false, last = performance.now(), time = 0;
+  function frame(now) {
+    raf = requestAnimationFrame(frame);
+    const dt = clamp((now - last) / 1000, 0, 0.05); last = now;
+    if (REDUCE) { if (!dirty) return; sCur = sTarget; pointer.x = pointer.tx; pointer.y = pointer.ty; }
+    else {
+      time += dt;
+      sCur += (sTarget - sCur) * (1 - Math.exp(-dt * 6)); if (Math.abs(sTarget - sCur) < 1e-4) sCur = sTarget;
+      const k = 1 - Math.exp(-dt * 3); pointer.x += (pointer.tx - pointer.x) * k; pointer.y += (pointer.ty - pointer.y) * k;
+    }
+    dirty = false;
+    overlay(sCur);
+
+    const past = (scrollY - (M - 1) * step) / step;
+    const op = past > 0 ? clamp(1 - past * 1.4) : 1;
+    if (op !== stageOpacity) { canvas.style.opacity = op; document.querySelector('.shade').style.opacity = op; stageOpacity = op; }
+    if (op === 0) return;
+
+    const from = clamp(Math.floor(sCur), 0, M - 1), frac = clamp(sCur - from);
+    const mix = from < M - 1 ? smooth(HOLD, 1, frac) : 0;
+    if (from + 1 < M) sceneFor(from + 1);
+    camera.position.set(pointer.x * 0.2, pointer.y * 0.12, 7); camera.lookAt(0, 0, 0);
+
+    const A = sceneFor(from); A.update(frac, time);
+    renderer.setRenderTarget(rtA); renderer.render(A.scene, camera);
+    if (mix > 0) { const B = scenes[from + 1]; B.update(frac - 1, time); arrive(from + 1); renderer.setRenderTarget(rtB); renderer.render(B.scene, camera); }
+    uniforms.uMix.value = mix; uniforms.uTime.value = time;
+    renderer.setRenderTarget(null); renderer.render(postScene, postCam);
+  }
+  function play() { if (running || document.hidden) return; running = true; last = performance.now(); dirty = true; raf = requestAnimationFrame(frame); }
+  function pause() { running = false; cancelAnimationFrame(raf); }
+  document.addEventListener('visibilitychange', () => (document.hidden ? pause() : play()));
+  // a lost context usually comes back (GPU reset, too many contexts): wait for it before falling back
+  let lostTimer = 0;
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); pause(); lostTimer = setTimeout(window.__fallback, 2000); });
+  canvas.addEventListener('webglcontextrestored', () => { clearTimeout(lostTimer); root.classList.remove('no-webgl'); dirty = true; play(); });
+
+  resize();
+  sCur = sTarget;
+  play();
+
+  /* photos are the hero: build every chapter (and start its downloads) while the browser is idle,
+     so a fast scroll never lands on a scene whose photo has not loaded yet */
+  const idle = window.requestIdleCallback || (cb => setTimeout(cb, 200));
+  let next = 0;
+  (function warm() { while (next < M && scenes[next]) next++; if (next < M) { sceneFor(next); idle(warm); } })();
+}
+</script>
+</body>
+</html>

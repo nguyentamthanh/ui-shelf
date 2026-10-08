@@ -1,0 +1,33 @@
+{
+  "slug": "plately",
+  "name": "Plately",
+  "tagline": "Recipe discovery & meal-sharing app",
+  "description": "A warm, food-magazine style cooking app: discover recipes in a photo-led feed, filter by diet and cuisine, cook hands-free step by step with timers, build shopping lists, save collections and share your own recipes.",
+  "platform": "Mobile",
+  "tags": ["Mobile", "Food", "Social", "Lifestyle"],
+  "colors": [
+    { "name": "Coral", "hex": "#FF6B4A" },
+    { "name": "Amber", "hex": "#FFA63D" },
+    { "name": "Fresh green", "hex": "#22A861" },
+    { "name": "Charcoal", "hex": "#1F1F1F" },
+    { "name": "Gray", "hex": "#8A8A8A" },
+    { "name": "Warm white", "hex": "#FBF8F4" }
+  ],
+  "frame": "components/PhoneFrame.tsx",
+  "previewPath": "home",
+  "screens": [
+    { "path": "", "title": "Splash", "file": "screens/Splash.tsx", "description": "Logo on a warm gradient, auto-advances" },
+    { "path": "welcome", "title": "Welcome", "file": "screens/Welcome.tsx", "description": "Full-bleed food photo, serif headline, Email / Google / Apple" },
+    { "path": "signin", "title": "Sign In", "file": "screens/SignIn.tsx", "description": "Email + password, remember me, social login" },
+    { "path": "signup", "title": "Sign Up", "file": "screens/SignUp.tsx", "description": "Name, email, password, social sign-up" },
+    { "path": "preferences", "title": "Taste Preferences", "file": "screens/Preferences.tsx", "description": "Diet chips, cuisine photo grid, skill level, allergies" },
+    { "path": "home", "title": "Home / Discover", "file": "screens/Home.tsx", "description": "Search, category row, recipe of the day, trending feed" },
+    { "path": "search", "title": "Search & Filters", "file": "screens/Search.tsx", "description": "Modal sheet: recent/trending, filters, fridge search, live count" },
+    { "path": "recipe", "title": "Recipe Detail", "file": "screens/RecipeDetail.tsx", "description": "Carousel, creator, pills, scalable ingredients, steps, start cooking" },
+    { "path": "cook", "title": "Cooking Mode", "file": "screens/CookingMode.tsx", "description": "One step at a time, progress bar, live timers, rate at the end" },
+    { "path": "shopping", "title": "Shopping List", "file": "screens/ShoppingList.tsx", "description": "Grouped checklist, clear checked, add item, empty state" },
+    { "path": "create", "title": "Create Recipe", "file": "screens/CreateRecipe.tsx", "description": "3-step form: photos, ingredients & steps builders, publish" },
+    { "path": "saved", "title": "Saved / Collections", "file": "screens/Saved.tsx", "description": "Collections, saved grid with hearts, new collection, empty state" },
+    { "path": "profile", "title": "Profile", "file": "screens/Profile.tsx", "description": "Avatar with edit badge, stats, recipe tabs, menu, log out" }
+  ]
+}

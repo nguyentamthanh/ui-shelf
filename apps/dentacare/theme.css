@@ -1,0 +1,47 @@
+/* DentaCare design tokens (light icy-blue glass). Mapped to Tailwind colors (bg-brand, text-muted, ...) in globals.css */
+.theme-dentacare {
+  --brand: #1aa7d9;
+  --brand-dark: #075a92;
+  --brand-soft: #eaf6ff;
+  --ink: #17324a;
+  --muted: #72889a;
+  --line: #d9ecf8;
+}
+
+@keyframes dc-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@keyframes dc-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes dc-twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+.theme-dentacare .dc-float {
+  animation: dc-float 4s ease-in-out infinite;
+}
+.theme-dentacare .dc-spin {
+  animation: dc-spin 18s linear infinite;
+  transform-origin: center;
+}
+.theme-dentacare .dc-twinkle {
+  animation: dc-twinkle 2.2s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}

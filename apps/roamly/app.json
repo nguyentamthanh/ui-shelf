@@ -1,0 +1,35 @@
+{
+  "slug": "roamly",
+  "name": "Roamly",
+  "tagline": "AI travel planning companion",
+  "description": "A premium, editorial travel app: discover destinations, generate AI itineraries, organise day-by-day plans, explore places, track the trip budget and keep travel memories. Photography-led, light-mode-first design with pill chips and frosted-glass details.",
+  "platform": "Mobile",
+  "tags": ["Mobile", "Travel", "AI", "Booking", "Social"],
+  "colors": [
+    { "name": "Ocean blue", "hex": "#3A86FF" },
+    { "name": "Blue dark", "hex": "#1F6FE5" },
+    { "name": "Sunset", "hex": "#FF8A3D" },
+    { "name": "Teal", "hex": "#14B8A6" },
+    { "name": "Charcoal", "hex": "#1F1F1F" },
+    { "name": "Gray", "hex": "#8A8A8A" },
+    { "name": "Off-white", "hex": "#FAFAF8" }
+  ],
+  "frame": "components/PhoneFrame.tsx",
+  "previewPath": "home",
+  "screens": [
+    { "path": "", "title": "Splash", "file": "screens/Splash.tsx", "description": "Logo over blurred-dark destination photo, auto-advances" },
+    { "path": "welcome", "title": "Welcome", "file": "screens/Welcome.tsx", "description": "Full-bleed photo, headline, Email / Google / Apple buttons" },
+    { "path": "signin", "title": "Sign In", "file": "screens/SignIn.tsx", "description": "Email + password, remember me, social login" },
+    { "path": "signup", "title": "Sign Up", "file": "screens/SignUp.tsx", "description": "Name, email, password, social sign-up" },
+    { "path": "preferences", "title": "Travel Preferences", "file": "screens/Preferences.tsx", "description": "2-step onboarding: styles, destinations, budget slider, pace, interests" },
+    { "path": "home", "title": "Home / Explore", "file": "screens/Home.tsx", "description": "Search, AI prompt, categories, featured carousel, recommendations, trending" },
+    { "path": "planner", "title": "AI Trip Planner", "file": "screens/Planner.tsx", "description": "Chat-style form, Generate My Trip, itinerary preview cards" },
+    { "path": "trip", "title": "Trip Details", "file": "screens/TripDetails.tsx", "description": "Photo carousel, weather, budget, map, highlights, attractions, restaurants" },
+    { "path": "itinerary", "title": "Itinerary", "file": "screens/Itinerary.tsx", "description": "Day-by-day timeline, map & notes tabs, add/remove activities" },
+    { "path": "places", "title": "Explore Places", "file": "screens/Places.tsx", "description": "Search + category chips, place cards with Add to trip" },
+    { "path": "budget", "title": "Budget Tracker", "file": "screens/Budget.tsx", "description": "Spending ring, category progress bars, recent expenses, add expense" },
+    { "path": "memories", "title": "Travel Memories", "file": "screens/Memories.tsx", "description": "Timeline of photo collages and journal entries" },
+    { "path": "trips", "title": "Saved Trips", "file": "screens/Trips.tsx", "description": "Collections (Upcoming, Dream, Completed, Favorites) with empty state" },
+    { "path": "profile", "title": "Profile", "file": "screens/Profile.tsx", "description": "Avatar, travel stats, photo tabs, settings, log out" }
+  ]
+}

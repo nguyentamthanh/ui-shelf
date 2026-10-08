@@ -1,0 +1,19 @@
+{
+  "slug": "kage",
+  "name": "Kage",
+  "tagline": "Interactive Three.js temple landing page",
+  "description": "A complete, fully responsive landing page for a hidden Kyoto temple experience: cinematic scroll scenes, a local Three.js world, layered parallax foliage, chaptered navigation and a vermilion-on-ink editorial type system.",
+  "platform": "Web",
+  "tags": ["Web", "Landing page", "Three.js", "Responsive", "Japanese"],
+  "colors": [
+    { "name": "Vermilion", "hex": "#E0231C" },
+    { "name": "Ember", "hex": "#FF5A3C" },
+    { "name": "Ink", "hex": "#080808" },
+    { "name": "Paper", "hex": "#EDE6DA" }
+  ],
+  "credit": { "label": "ThreeUI by Meng To", "href": "https://threeui.com/landing-pages/kage-landing-page", "license": "MIT" },
+  "frame": "components/WebFrame.tsx",
+  "screens": [
+    { "path": "", "title": "Kage landing page", "file": "screens/Landing.tsx", "description": "Full-page temple experience with navigation, scroll scenes and a Three.js world" }
+  ]
+}

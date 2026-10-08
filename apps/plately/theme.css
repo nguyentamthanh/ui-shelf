@@ -1,0 +1,9 @@
+/* Plately design tokens. Mapped to Tailwind colors (bg-brand, text-muted, ...) in globals.css */
+.theme-plately {
+  --brand: #ff6b4a;
+  --brand-dark: #e8542f;
+  --brand-soft: #fff1ec;
+  --ink: #1f1f1f;
+  --muted: #8a8a8a;
+  --line: #f0ebe5;
+}

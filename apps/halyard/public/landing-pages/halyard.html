@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HALYARD — Freight by sea, road and air</title>
+<meta name="description" content="Halyard Freight moves containers, pallets and air cargo door to door, with every shipment tracked live.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@300;400;500&display=swap">
+<script>
+  /* Safety net: if the WebGL module never starts (CDN down, no WebGL, old browser),
+     fall back to a plain stacked layout with the plates as backgrounds. */
+  window.__fallback = function () {
+    var root = document.documentElement;
+    if (root.classList.contains('no-webgl')) return;
+    root.classList.add('no-webgl');
+    document.querySelectorAll('.chapter[data-plate]').forEach(function (el) {
+      el.style.setProperty('--plate', 'url("' + el.dataset.plate + '")');
+    });
+  };
+  setTimeout(function () { if (!window.__stage) window.__fallback(); }, 8000);
+</script>
+<style>
+/* ── 1. tokens ─────────────────────────────────────────────────────────── */
+:root{
+  --bg:#0a0d12; --ink:#eef2f6; --muted:#8b97a6; --accent:#ff7a1a; --line:rgba(238,242,246,.13); --panel:#10151d;
+  --display:"Archivo",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+  --pad:clamp(16px,4vw,56px);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--body);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+body{overflow-x:clip}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit}
+
+/* ── 2. stage + track ── */
+#stage{position:fixed;inset:0;width:100vw;height:100vh;height:100lvh;display:block;z-index:0}
+#track{position:relative;z-index:1;pointer-events:none;height:calc(var(--steps,5)*100vh);height:calc(var(--steps,5)*100svh)}
+.vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(0,0,0,.6))}
+
+/* ── 3. chrome ── */
+.bar{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px var(--pad);background:linear-gradient(rgba(10,13,18,.75),transparent);border-bottom:1px solid transparent;transition:background-color .3s,border-color .3s}
+.bar.solid{background:rgba(10,13,18,.94);border-bottom-color:var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font:800 15px/1 var(--display);font-stretch:125%;letter-spacing:.08em}
+.brand::before{content:"";width:14px;height:14px;background:var(--accent);clip-path:polygon(0 0,100% 0,100% 100%,40% 100%,0 60%)}
+.brand i{font:500 10px/1 var(--mono);font-style:normal;color:var(--muted);letter-spacing:.2em}
+.nav{display:flex;gap:28px;font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.nav a{transition:color .2s}
+.nav a:hover,.nav a:focus-visible{color:var(--ink)}
+.pill{font:500 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;padding:11px 16px;background:var(--accent);color:#120800;border-radius:2px;transition:filter .2s}
+.pill:hover,.pill:focus-visible{filter:brightness(1.12)}
+.rail{position:fixed;right:var(--pad);top:50%;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;gap:12px}
+.rail button{width:10px;height:3px;border:0;background:var(--muted);opacity:.6;cursor:pointer;transition:width .3s,background .3s,opacity .3s}
+.rail button[aria-current="true"]{width:22px;background:var(--accent);opacity:1}
+
+/* ── 4. chapters ── */
+.chapters{position:fixed;inset:0;z-index:2;pointer-events:none}
+.chapter{position:absolute;left:var(--pad);bottom:clamp(40px,10vh,130px);width:min(580px,calc(100vw - 2*var(--pad)));opacity:0;visibility:hidden;will-change:opacity,transform}
+.chapter.right{left:auto;right:calc(var(--pad) + 40px);text-align:right}
+.num{display:flex;align-items:center;gap:12px;font:500 12px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.num::before{content:"";width:8px;height:8px;background:currentColor;box-shadow:0 0 12px currentColor}
+.chapter.right .num,.chapter.right .meta{justify-content:flex-end}
+.chapter h2{margin:16px 0 14px;font:800 clamp(52px,9vw,136px)/.86 var(--display);font-stretch:125%;letter-spacing:-.02em;text-transform:uppercase}
+.chapter h2 small{display:block;margin-top:14px;font:500 clamp(11px,1vw,13px)/1.2 var(--mono);font-stretch:100%;letter-spacing:.22em;color:var(--muted)}
+.lede{max-width:44ch;color:#c5cdd7;font-size:clamp(15px,1.2vw,17px)}
+.chapter.right .lede{margin-left:auto}
+.meta{display:flex;gap:28px;margin-top:22px;padding-top:14px;border-top:1px solid var(--line);font:500 10.5px/1.2 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.meta b{display:block;margin-top:6px;font:700 18px/1.1 var(--display);font-stretch:112%;letter-spacing:0;text-transform:none;color:var(--ink)}
+.chapter.intro{inset:0;width:auto;display:grid;place-content:center;text-align:center;padding:0 var(--pad)}
+.intro .tag{font:500 11px/1 var(--mono);letter-spacing:.3em;text-transform:uppercase;color:var(--accent);margin-bottom:22px}
+.intro h1{font:900 clamp(56px,13.5vw,210px)/.82 var(--display);font-stretch:125%;letter-spacing:-.03em}
+.intro p{margin-top:22px;color:var(--muted);font:500 12px/1.4 var(--mono);letter-spacing:.24em;text-transform:uppercase}
+.cue{position:absolute;left:50%;bottom:32px;transform:translateX(-50%);font:500 10px/1 var(--mono);letter-spacing:.3em;text-transform:uppercase;color:var(--muted)}
+.cue i{display:block;width:1px;height:40px;margin:10px auto 0;background:linear-gradient(var(--accent),transparent);transform-origin:top;animation:cue 2.2s ease-in-out infinite}
+@keyframes cue{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+
+/* ── 5. finale ── */
+.finale{position:relative;z-index:3;background:var(--bg);padding:clamp(80px,14vh,160px) var(--pad) 40px;border-top:1px solid var(--line)}
+.finale h2{margin-top:20px;font:800 clamp(38px,6.5vw,96px)/.92 var(--display);font-stretch:118%;letter-spacing:-.02em;text-transform:uppercase;max-width:16ch}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:1px;margin-top:56px;background:var(--line);border:1px solid var(--line)}
+.stats div{background:var(--bg);padding:22px 20px;font:500 10.5px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.stats b{display:block;margin-bottom:8px;font:800 clamp(30px,3.4vw,46px)/1 var(--display);font-stretch:118%;letter-spacing:-.01em;color:var(--ink)}
+.stats b em{font-style:normal;color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:24px;margin-top:72px}
+.card{border-top:2px solid var(--line);padding-top:18px;transition:border-color .3s}
+.card:hover{border-color:var(--accent)}
+.card .code{font:500 11px/1 var(--mono);letter-spacing:.16em;color:var(--accent)}
+.card h3{margin-top:12px;font:800 24px/1.1 var(--display);font-stretch:118%;text-transform:uppercase}
+.card p{color:var(--muted);font-size:14px;margin-top:8px}
+.card dl{display:flex;justify-content:space-between;gap:12px;margin-top:16px;font:500 12px/1.4 var(--mono)}
+.card dt{color:var(--muted)}
+.quote{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(24px,5vw,72px);margin-top:96px;padding:clamp(24px,4vw,48px);background:var(--panel);border:1px solid var(--line)}
+.quote h3{font:800 clamp(28px,3.4vw,44px)/.95 var(--display);font-stretch:118%;text-transform:uppercase}
+.quote p{margin-top:14px;color:var(--muted);max-width:36ch}
+form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{display:grid;gap:8px;font:500 10.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+input,select{width:100%;min-width:0;padding:13px 14px;background:var(--bg);border:1px solid var(--line);border-radius:2px;font:400 15px/1.2 var(--body);letter-spacing:0;text-transform:none;color:var(--ink);outline:none;transition:border-color .2s}
+input:focus,select:focus{border-color:var(--accent)}
+form .full{grid-column:1/-1}
+.submit{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-top:6px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:15px 22px;border:0;border-radius:2px;background:var(--accent);color:#120800;font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;cursor:pointer;transition:filter .2s,transform .2s}
+.btn:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.ok{font:500 12px/1.5 var(--mono);color:#7ee0a1}
+.ok:empty{display:none}
+.foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:110px;padding-top:20px;border-top:1px solid var(--line);font:500 11px/1.4 var(--mono);letter-spacing:.08em;color:var(--muted)}
+[data-rv]{opacity:0;transform:translateY(24px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+[data-rv].in{opacity:1;transform:none}
+
+/* ── 6. responsive ── */
+@media (max-width:900px){ .quote{grid-template-columns:1fr} }
+@media (max-width:767px){
+  .nav,.rail{display:none}
+  .chapter,.chapter.right{left:var(--pad);right:auto;text-align:left;bottom:max(28px,env(safe-area-inset-bottom))}
+  .chapter.right .num,.chapter.right .meta{justify-content:flex-start}
+  .chapter.right .lede{margin-left:0}
+  .meta{gap:16px}
+  .meta b{font-size:15px}
+  form{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  [data-rv]{transition:none;opacity:1;transform:none}
+  .cue i{animation:none}
+}
+
+/* ── 7. no-WebGL fallback ── */
+html.no-webgl #stage,html.no-webgl #track,html.no-webgl .rail,html.no-webgl .vignette{display:none}
+html.no-webgl .chapters{position:static}
+html.no-webgl .chapter{position:relative;inset:auto;opacity:1!important;visibility:visible!important;transform:none!important;width:auto;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding:96px var(--pad) 56px;background:linear-gradient(transparent 40%,var(--bg)),var(--plate,none) center/cover no-repeat}
+html.no-webgl .chapter.right{text-align:right;align-items:flex-end}
+html.no-webgl .chapter.intro{justify-content:center}
+</style>
+<noscript><style>
+  #stage,#track,.rail,.vignette{display:none}.chapters{position:static}
+  .chapter{position:relative;inset:auto;opacity:1;visibility:visible;width:auto;min-height:100svh;padding:96px var(--pad) 56px}
+</style></noscript>
+<script type="importmap">
+  { "imports": {
+      "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/"
+  } }
+</script>
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+
+<header class="bar">
+  <a class="brand" href="#top" data-go="0" aria-label="Halyard Freight — back to the start">HALYARD<i>FREIGHT</i></a>
+  <nav class="nav" aria-label="Services">
+    <a href="#ocean" data-go="1">Ocean</a>
+    <a href="#road" data-go="2">Road</a>
+    <a href="#air" data-go="3">Air</a>
+    <a href="#tracking" data-go="4">Tracking</a>
+  </nav>
+  <a class="pill" href="#finale" data-go="finale">Get a quote</a>
+</header>
+<nav class="rail" aria-label="Progress"></nav>
+
+<main>
+  <!--
+    One .chapter per scroll step; the first is the intro. data-scene picks a kit in KITS
+    (containers | pallet | uld | globe), data-plate is the Gemini backdrop (optional).
+  -->
+  <div class="chapters">
+    <section class="chapter intro" id="top" data-scene="intro">
+      <div class="tag">Est. 1998 · 152 countries</div>
+      <h1>HALYARD</h1>
+      <p>Freight moved by sea, road and air</p>
+      <div class="cue">Scroll<i></i></div>
+    </section>
+
+    <section class="chapter" id="ocean" data-scene="containers" data-plate="halyard-assets/plate-1.webp">
+      <div class="num">01 — Ocean · SGN → RTM</div>
+      <h2>Ocean<small>FCL · LCL · REEFER</small></h2>
+      <p class="lede">Full and shared container loads on the main east–west lanes, booked in minutes and tracked to the berth.</p>
+      <div class="meta"><div>Capacity<b>2.4M TEU</b></div><div>Transit<b>26–32 days</b></div><div>Ports<b>180</b></div></div>
+    </section>
+
+    <section class="chapter right" id="road" data-scene="pallet" data-plate="halyard-assets/plate-2.webp">
+      <div class="num">02 — Road · HAN → SGN</div>
+      <h2>Road<small>FTL · LTL · CROSS-BORDER</small></h2>
+      <p class="lede">Full and part loads across a network of 1,200 vetted carriers, with a live ETA from every trailer.</p>
+      <div class="meta"><div>Pallets / day<b>18,000</b></div><div>Lanes<b>640</b></div><div>On time<b>98.1%</b></div></div>
+    </section>
+
+    <section class="chapter" id="air" data-scene="uld" data-plate="halyard-assets/plate-3.webp">
+      <div class="num">03 — Air · HKG → FRA</div>
+      <h2>Air<small>EXPRESS · CHARTER · DG</small></h2>
+      <p class="lede">Time-critical cargo on scheduled freighters and charters, from the first loader to the last mile.</p>
+      <div class="meta"><div>Weekly<b>3,400 t</b></div><div>Door to door<b>48 h</b></div><div>Airports<b>96</b></div></div>
+    </section>
+
+    <section class="chapter right" id="tracking" data-scene="globe" data-plate="halyard-assets/plate-4.webp">
+      <div class="num">04 — Tracking · Live</div>
+      <h2>Track<small>EVERY BOX · EVERY MINUTE</small></h2>
+      <p class="lede">One timeline for every shipment: milestones, documents and exceptions, updated as they happen.</p>
+      <div class="meta"><div>Events / day<b>4.2M</b></div><div>Updates<b>every 30 s</b></div><div>Coverage<b>152 countries</b></div></div>
+    </section>
+  </div>
+
+  <div id="track" aria-hidden="true"></div>
+
+  <section class="finale" id="finale">
+    <div class="num" data-rv>Get a quote</div>
+    <h2 data-rv>One booking. Every mode. Door to door.</h2>
+
+    <div class="stats" data-rv>
+      <div><b>152</b>countries served</div>
+      <div><b>98.1<em>%</em></b>on-time delivery</div>
+      <div><b>2.8<em>M</em></b>shipments a year</div>
+      <div><b>24<em>/</em>7</b>operations desk</div>
+    </div>
+
+    <div class="grid">
+      <article class="card" data-rv><div class="code">01 / OCN</div><h3>Ocean</h3><p>FCL, LCL and reefer on 40 weekly loops.</p><dl><dt>26–32 days</dt><dd>from $1,180 / 40′</dd></dl></article>
+      <article class="card" data-rv><div class="code">02 / RD</div><h3>Road</h3><p>FTL, LTL and cross-border trucking.</p><dl><dt>1–5 days</dt><dd>from $0.42 / km</dd></dl></article>
+      <article class="card" data-rv><div class="code">03 / AIR</div><h3>Air</h3><p>Express, charter and dangerous goods.</p><dl><dt>24–72 h</dt><dd>from $3.10 / kg</dd></dl></article>
+      <article class="card" data-rv><div class="code">04 / CW</div><h3>Customs</h3><p>Brokerage, bonded storage and fulfilment.</p><dl><dt>same day</dt><dd>from $85 / entry</dd></dl></article>
+    </div>
+
+    <div class="quote" data-rv>
+      <div>
+        <h3>Rates in two hours</h3>
+        <p>Tell us what moves and where. A freight specialist replies with an all-in rate and the fastest routing.</p>
+      </div>
+      <form id="quote-form" novalidate>
+        <label>Origin<input name="origin" placeholder="Ho Chi Minh City, VN" autocomplete="off" required></label>
+        <label>Destination<input name="destination" placeholder="Rotterdam, NL" autocomplete="off" required></label>
+        <label>Mode
+          <select name="mode">
+            <option>Ocean · FCL</option><option>Ocean · LCL</option><option>Road</option><option>Air</option>
+          </select>
+        </label>
+        <label>Weight (kg)<input name="weight" type="number" min="1" inputmode="numeric" placeholder="12,000"></label>
+        <div class="submit">
+          <button class="btn" type="submit">Get my quote →</button>
+          <span class="ok" role="status" aria-live="polite"></span>
+        </div>
+      </form>
+    </div>
+
+    <footer class="foot"><span>© Halyard Freight</span><span>Ho Chi Minh City · Rotterdam · Los Angeles</span><span>Demo page — not a real carrier</span></footer>
+  </section>
+</main>
+
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const root = document.documentElement;
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canvas = document.getElementById('stage');
+const track = document.getElementById('track');
+const els = [...document.querySelectorAll('.chapter')];
+const M = els.length;
+const HOLD = 0.5;                      // share of each step that holds still before the transition starts
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+root.style.setProperty('--steps', M);
+
+/* ── reveal-on-scroll for normal-flow content ── */
+const rv = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) { e.target.classList.add('in'); rv.unobserve(e.target); }
+}), { rootMargin: '0px 0px -10% 0px' });
+document.querySelectorAll('[data-rv]').forEach(el => rv.observe(el));
+
+/* ── quote form: UI only, nothing is sent ── */
+const form = document.getElementById('quote-form');
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  const ok = form.querySelector('.ok');
+  const from = form.origin.value.trim(), to = form.destination.value.trim();
+  if (!from || !to) { ok.style.color = 'var(--accent)'; ok.textContent = 'Add an origin and a destination.'; (from ? form.destination : form.origin).focus(); return; }
+  ok.style.color = '';
+  ok.textContent = `Quote request received (demo) — ${form.mode.value} rates for ${from} → ${to} within 2 hours.`;
+});
+
+/* ── the header gets a solid backdrop once the finale's normal-flow content is under it ── */
+const bar = document.querySelector('.bar'), finale = document.getElementById('finale');
+const solidBar = () => bar.classList.toggle('solid', finale.getBoundingClientRect().top < bar.offsetHeight);
+addEventListener('scroll', solidBar, { passive: true }); solidBar();
+
+/* ── navigation: data-go="<chapter index>" | "finale" ── */
+let step = Math.max(1, track.offsetHeight / M);          // px per chapter (never 0, even before layout)
+function go(target) {
+  const behavior = REDUCE ? 'auto' : 'smooth';
+  if (target === 'finale') return document.getElementById('finale').scrollIntoView({ behavior });
+  const i = Number(target);
+  if (root.classList.contains('no-webgl')) return els[i].scrollIntoView({ behavior });
+  window.scrollTo({ top: i === 0 ? 0 : (i + 0.15) * step, behavior });
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-go]');
+  if (a) { e.preventDefault(); go(a.dataset.go); }
+});
+const rail = document.querySelector('.rail');
+const dots = els.map((el, i) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.dataset.go = i;
+  b.setAttribute('aria-label', (el.querySelector('h1,h2')?.firstChild?.textContent || `Chapter ${i}`).trim());
+  rail.append(b); return b;
+});
+
+/* ── renderer (falls back to the stacked layout when WebGL is unavailable) ── */
+let renderer = null;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); }
+catch (err) { console.warn('WebGL unavailable, using the static layout', err); }
+if (!renderer) window.__fallback();
+else { window.__stage = true; start(renderer); }
+
+function start(renderer) {
+  const css = getComputedStyle(root);
+  const BG = new THREE.Color(css.getPropertyValue('--bg').trim());
+  const ACCENT = new THREE.Color(css.getPropertyValue('--accent').trim());
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+
+  const env = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+  const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 80);
+  camera.position.set(0, 0, 7);
+  const loader = new THREE.TextureLoader();
+  const view = { w: 1, h: 1, aspect: 1, portrait: false };
+  const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+  let dirty = true;
+
+  /* ── procedural textures (no text, no logos) ── */
+  function canvasTex(w, h, draw, repeat) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    draw(c.getContext('2d'), w, h);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...repeat); }
+    return t;
+  }
+  const shade = (hex, k) => { const c = new THREE.Color(hex); c.offsetHSL(0, 0, k); return `#${c.getHexString()}`; };
+  function corrugated(hex) {                          // container side: vertical ribs + rails + grime
+    return canvasTex(512, 256, (g, w, h) => {
+      g.fillStyle = hex; g.fillRect(0, 0, w, h);
+      for (let x = 0; x < w; x += 16) {
+        const grd = g.createLinearGradient(x, 0, x + 16, 0);
+        grd.addColorStop(0, shade(hex, -0.08)); grd.addColorStop(0.5, shade(hex, 0.06)); grd.addColorStop(1, shade(hex, -0.08));
+        g.fillStyle = grd; g.fillRect(x, 10, 16, h - 20);
+      }
+      g.fillStyle = shade(hex, -0.16); g.fillRect(0, 0, w, 10); g.fillRect(0, h - 10, w, 10);
+      g.fillRect(0, 0, 8, h); g.fillRect(w - 8, 0, 8, h);
+      const grime = g.createLinearGradient(0, 0, 0, h);
+      grime.addColorStop(0, 'rgba(0,0,0,0)'); grime.addColorStop(1, 'rgba(20,12,6,.28)');
+      g.fillStyle = grime; g.fillRect(0, 0, w, h);
+    });
+  }
+  function doors(hex) {                               // container end: two doors, four locking bars
+    return canvasTex(256, 256, (g, w, h) => {
+      g.fillStyle = shade(hex, -0.04); g.fillRect(0, 0, w, h);
+      g.fillStyle = shade(hex, -0.16); g.fillRect(0, 0, w, 10); g.fillRect(0, h - 10, w, 10); g.fillRect(0, 0, 10, h); g.fillRect(w - 10, 0, 10, h);
+      g.fillRect(w / 2 - 2, 10, 4, h - 20);
+      for (const x of [44, 92, 164, 212]) {
+        g.fillStyle = '#2b2f35'; g.fillRect(x - 3, 14, 6, h - 28);
+        g.fillStyle = '#9aa3ad'; g.fillRect(x - 6, h * 0.55, 12, 10);
+      }
+    });
+  }
+  const cardboard = canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = '#b48653'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(${Math.random() < 0.5 ? '60,35,10' : '230,200,150'},.05)`; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
+    g.fillStyle = 'rgba(214,182,128,.85)'; g.fillRect(w / 2 - 22, 0, 44, h);            // packing tape
+    g.strokeStyle = 'rgba(70,45,20,.35)'; g.lineWidth = 6; g.strokeRect(0, 0, w, h);
+  });
+  const wood = canvasTex(256, 64, (g, w, h) => {
+    g.fillStyle = '#9c7a52'; g.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 3) { g.fillStyle = `rgba(60,40,20,${0.05 + Math.random() * 0.12})`; g.fillRect(0, y, w, 1); }
+  });
+  const net = canvasTex(256, 256, (g, w, h) => {      // cargo net: orange webbing in a square grid
+    g.clearRect(0, 0, w, h); g.fillStyle = '#ff7a1a';
+    for (let i = 0; i < w; i += 64) { g.fillRect(i, 0, 9, h); g.fillRect(0, i, w, 9); }
+  }, [2, 2]);
+
+  /* ── kits: one per data-scene; each returns { object, spin, update? } ── */
+  const KITS = {
+    containers() {
+      const g = new THREE.Group();
+      const L = 1.82, H = 0.78, D = 0.74, geo = new THREE.BoxGeometry(L, H, D);
+      const slots = [['#ff7a1a', 0, 0, -0.4], ['#22344d', 0, 0, 0.4], ['#8a939e', 0.15, 1, -0.4], ['#1f6f73', -0.1, 1, 0.4], ['#b8452a', 0.05, 2, 0]];
+      for (const [hex, x, row, z] of slots) {
+        const side = new THREE.MeshStandardMaterial({ map: corrugated(hex), roughness: 0.55, metalness: 0.3 });
+        const end = new THREE.MeshStandardMaterial({ map: doors(hex), roughness: 0.55, metalness: 0.3 });
+        const top = new THREE.MeshStandardMaterial({ color: shade(hex, -0.06), roughness: 0.6, metalness: 0.3 });
+        const box = new THREE.Mesh(geo, [end, side, top, top, side, side]);
+        box.position.set(x, row * (H + 0.02) - H, z);
+        g.add(box);
+      }
+      g.rotation.x = 0.18;
+      return { object: g, spin: 0.12 };
+    },
+    pallet() {
+      const g = new THREE.Group();
+      const woodMat = new THREE.MeshStandardMaterial({ map: wood, roughness: 0.85 });
+      for (let i = 0; i < 6; i++) {                    // top deck boards
+        const b = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.04, 0.22), woodMat);
+        b.position.set(0, -0.62, -0.66 + i * 0.264); g.add(b);
+      }
+      for (const z of [-0.66, 0, 0.66]) {               // stringers
+        const s = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.14, 0.12), woodMat);
+        s.position.set(0, -0.72, z); g.add(s);
+      }
+      const S = 0.74;
+      for (let y = 0; y < 2; y++) for (let x = 0; x < 2; x++) for (let z = 0; z < 2; z++) {
+        const tone = new THREE.Color().setHSL(0.08, 0.35, 0.62 + (Math.random() - 0.5) * 0.12);   // no two cartons quite alike
+        const b = new THREE.Mesh(new THREE.BoxGeometry(S, S * 0.82, S), new THREE.MeshStandardMaterial({ map: cardboard, color: tone, roughness: 0.92 }));
+        b.position.set((x - 0.5) * (S + 0.02), -0.6 + S * 0.41 + y * (S * 0.82 + 0.01), (z - 0.5) * (S + 0.02));
+        b.rotation.y = (Math.random() - 0.5) * 0.04; g.add(b);
+      }
+      const strap = new THREE.MeshStandardMaterial({ color: ACCENT, roughness: 0.4 });
+      const top = -0.6 + 2 * (S * 0.82 + 0.01);
+      for (const x of [-0.42, 0.42]) {                  // two orange straps over the load
+        for (const z of [-S - 0.015, S + 0.015]) { const v = new THREE.Mesh(new THREE.BoxGeometry(0.06, top + 0.62, 0.008), strap); v.position.set(x, (top - 0.62) / 2, z); g.add(v); }
+        const h = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.008, 2 * S + 0.04), strap); h.position.set(x, top + 0.004, 0); g.add(h);
+      }
+      g.position.y = 0.05; g.rotation.x = 0.42;          // tip it towards the camera so the top of the load shows
+      const wrap = new THREE.Group(); wrap.add(g);
+      return { object: wrap, spin: 0.16 };
+    },
+    uld() {
+      // AKE unit load device: straight on one side, contoured to the fuselage on the other
+      const s = 0.78, shape = new THREE.Shape();
+      shape.moveTo(0, 0); shape.lineTo(1.53 * s, 0); shape.lineTo(2.0 * s, 0.56 * s); shape.lineTo(2.0 * s, 1.63 * s); shape.lineTo(0, 1.63 * s); shape.closePath();
+      const depth = 1.53 * s;
+      const geo = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 3 });
+      geo.center();
+      const alu = new THREE.MeshStandardMaterial({ color: '#9aa4b0', metalness: 0.85, roughness: 0.38 });
+      const body = new THREE.Mesh(geo, alu);
+      const front = new THREE.ShapeGeometry(shape); front.center();
+      const n = new THREE.Mesh(front, new THREE.MeshStandardMaterial({ map: net, alphaTest: 0.5, roughness: 0.6, side: THREE.DoubleSide }));
+      n.position.z = depth / 2 + 0.035; n.scale.setScalar(0.9);
+      net.repeat.set(1.3, 1.3);
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(2.1 * s, 0.06, depth + 0.1), new THREE.MeshStandardMaterial({ color: '#2b3038', metalness: 0.7, roughness: 0.4 }));
+      rail.position.y = -1.63 * s / 2 - 0.02;
+      const g = new THREE.Group(); g.add(body, n, rail); g.rotation.x = 0.2;
+      return { object: g, spin: 0.2 };
+    },
+    globe() {
+      const g = new THREE.Group(), R = 1.25;
+      g.add(new THREE.Mesh(new THREE.SphereGeometry(R, 64, 48), new THREE.MeshStandardMaterial({ color: '#0d1520', roughness: 0.85, metalness: 0.1 })));
+      // fresnel atmosphere
+      g.add(new THREE.Mesh(new THREE.SphereGeometry(R * 1.12, 64, 48), new THREE.ShaderMaterial({
+        transparent: true, side: THREE.BackSide, depthWrite: false, blending: THREE.AdditiveBlending,
+        uniforms: { c: { value: new THREE.Color('#3d7bd9') } },
+        vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
+        fragmentShader: 'uniform vec3 c; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1.0 - abs(dot(vN, vV)), 3.0); gl_FragColor = vec4(c * f * 1.6, f); }',
+      })));
+      // dotted continents: fibonacci points, kept where a cheap 3D noise says "land"
+      const land = [], sea = [];
+      const N = view.portrait ? 2600 : 4200;
+      for (let i = 0; i < N; i++) {
+        const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), th = i * Math.PI * (3 - Math.sqrt(5));
+        const x = Math.cos(th) * r, z = Math.sin(th) * r;
+        const nse = Math.sin(x * 3.1 + 1.3) * Math.sin(y * 2.6 + 0.4) * Math.sin(z * 3.4 + 2.1) + 0.45 * Math.sin(x * 6.1 + y * 5.3 + 0.7) * Math.sin(z * 5.7 + 1.9);
+        (nse > 0.08 && Math.abs(y) < 0.86 ? land : sea).push(x * R * 1.003, y * R * 1.003, z * R * 1.003);
+      }
+      const pts = (arr, color, size) => {
+        const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3));
+        return new THREE.Points(geo, new THREE.PointsMaterial({ color, size, sizeAttenuation: true, transparent: true, depthWrite: false }));
+      };
+      g.add(pts(land, '#7f9bbd', 0.03), pts(sea, '#1d2b3d', 0.016));
+      // routes between ports, with pulses running along them
+      const ll = (lat, lon) => { const p = THREE.MathUtils.degToRad(90 - lat), t = THREE.MathUtils.degToRad(lon + 180); return new THREE.Vector3(-R * Math.sin(p) * Math.cos(t), R * Math.cos(p), R * Math.sin(p) * Math.sin(t)); };
+      const ports = { SGN: [10.8, 106.7], RTM: [51.9, 4.5], LAX: [33.7, -118.3], SHA: [31.2, 121.5], SIN: [1.3, 103.8], DXB: [25.2, 55.3], HKG: [22.3, 114.2], FRA: [50.1, 8.7], NYC: [40.7, -74], HAM: [53.5, 10] };
+      const routes = [['SGN', 'RTM'], ['SHA', 'LAX'], ['SIN', 'DXB'], ['HKG', 'FRA'], ['NYC', 'HAM'], ['DXB', 'SGN'], ['LAX', 'NYC']];
+      const lineMat = new THREE.MeshBasicMaterial({ color: ACCENT, transparent: true, opacity: 0.55 });
+      const pulseMat = new THREE.MeshBasicMaterial({ color: ACCENT.clone().multiplyScalar(4) });
+      const pulseGeo = new THREE.SphereGeometry(0.028, 12, 8);
+      const pulses = [];
+      routes.forEach(([a, b], i) => {
+        const A = ll(...ports[a]), B = ll(...ports[b]);
+        const mid = A.clone().add(B).multiplyScalar(0.5);
+        mid.setLength(R * (1.08 + A.distanceTo(B) * 0.22));
+        const curve = new THREE.QuadraticBezierCurve3(A, mid, B);
+        g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 64, 0.005, 6, false), lineMat));
+        for (let k = 0; k < 2; k++) { const p = new THREE.Mesh(pulseGeo, pulseMat); g.add(p); pulses.push({ p, curve, off: i * 0.37 + k * 0.5, speed: 0.08 + (i % 3) * 0.02 }); }
+      });
+      const portMat = new THREE.MeshBasicMaterial({ color: '#eef2f6' });
+      for (const k in ports) { const d = new THREE.Mesh(new THREE.SphereGeometry(0.018, 10, 8), portMat); d.position.copy(ll(...ports[k])); g.add(d); }
+      g.rotation.set(0.35, -1.9, 0);                 // start over Asia–Europe
+      return {
+        object: g, spin: 0.08,
+        update(local, time) { for (const q of pulses) q.p.position.copy(q.curve.getPoint((time * q.speed + q.off) % 1)); },
+      };
+    },
+  };
+
+  function glowTexture() {
+    return canvasTex(256, 256, (g, w, h) => {
+      const grd = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+      grd.addColorStop(0, 'rgba(255,255,255,1)'); grd.addColorStop(0.4, 'rgba(255,255,255,.25)'); grd.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = grd; g.fillRect(0, 0, w, h);
+    });
+  }
+
+  /* intro: a dark yard at night — a floor grid rushing past and light streaks like trucks on a highway */
+  function buildIntro() {
+    const scene = new THREE.Scene(); scene.background = BG; scene.fog = new THREE.Fog(BG, 6, 30);
+    const grid = new THREE.GridHelper(60, 60, '#1c2a3a', '#141d29');
+    grid.position.y = -1.6; scene.add(grid);
+    const n = view.portrait ? 70 : 140, geo = new THREE.BoxGeometry(0.03, 0.03, 1.6);
+    const warm = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({ color: ACCENT.clone().multiplyScalar(3), fog: true }), n);
+    const cold = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({ color: new THREE.Color('#cfe3ff').multiplyScalar(2.2), fog: true }), n);
+    const lanes = [warm, cold].map(mesh => Array.from({ length: n }, () => ({
+      x: (Math.random() < 0.5 ? -1 : 1) * (0.6 + Math.random() * 9), y: -1.55 + Math.random() * 0.06,
+      z: Math.random() * 40, speed: 6 + Math.random() * 10,
+    })));
+    scene.add(warm, cold);
+    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: ACCENT, transparent: true, opacity: 0.35, depthWrite: false, fog: false }));
+    glow.position.set(0, -1.2, -24); glow.scale.set(40, 10, 1); scene.add(glow);
+    const m = new THREE.Matrix4();
+    return {
+      scene,
+      fit() {},
+      update(local, time) {
+        [warm, cold].forEach((mesh, j) => {
+          lanes[j].forEach((s, i) => {
+            const dir = j === 0 ? -1 : 1;                     // warm tail lights drive away, white headlights come in
+            const z = ((s.z + time * s.speed) % 40) - 32;
+            m.makeTranslation(s.x, s.y, dir === 1 ? z : -z - 26);
+            mesh.setMatrixAt(i, m);
+          });
+          mesh.instanceMatrix.needsUpdate = true;
+        });
+        grid.position.z = (time * 6) % 1;
+        scene.position.y = local * 1.4;
+      },
+    };
+  }
+
+  function buildObject(el) {
+    const scene = new THREE.Scene(); scene.background = BG; scene.environment = env;
+    scene.environmentIntensity = 0.55;                 // let the key/rim lights shape the faces at night
+    const key = new THREE.DirectionalLight(0xffffff, 2.6); key.position.set(3, 4, 5);
+    const rim = new THREE.PointLight(ACCENT, 45, 20); rim.position.set(-3, 1.5, -2);
+    const cool = new THREE.PointLight('#5b8fd6', 25, 20); cool.position.set(3, -2, -3);
+    scene.add(key, rim, cool);
+    const kit = (KITS[el.dataset.scene] || KITS.containers)(el);
+    const group = new THREE.Group(); group.add(kit.object); scene.add(group);
+    const side = el.classList.contains('right') ? -1 : 1;
+    let baseY = 0, plate = null, plateAspect = 16 / 9;
+
+    if (el.dataset.plate) {
+      const mat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.58, depthWrite: false });
+      plate = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat);
+      plate.position.z = -5; plate.visible = false; scene.add(plate);
+      loader.load(el.dataset.plate, tex => {
+        tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+        mat.map = tex; mat.needsUpdate = true;
+        plateAspect = tex.image.width / tex.image.height; plate.visible = true; fit(); dirty = true;
+      }, undefined, () => { scene.remove(plate); plate = null; });   // missing plate: the scene still works
+    }
+
+    function fit() {
+      const tanHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+      if (plate) {
+        const vh = 2 * tanHalf * 12 * 1.12, vw = vh * view.aspect;
+        let w = vw, h = vw / plateAspect; if (h < vh) { h = vh; w = vh * plateAspect; }
+        plate.scale.set(w, h, 1);
+      }
+      const halfW = tanHalf * 7 * view.aspect;
+      group.position.x = view.portrait ? 0 : side * Math.min(halfW * 0.42, 2.2);
+      baseY = view.portrait ? 0.85 : 0;
+      group.scale.setScalar(view.portrait ? 0.7 : 1);
+    }
+
+    return {
+      scene, fit,
+      update(local, time) {
+        group.rotation.y = -0.5 * side + time * kit.spin + local * 1.2;
+        group.rotation.x = pointer.y * 0.2;
+        group.position.y = baseY + Math.sin(time * 0.9) * 0.05 - local * 0.45;
+        kit.update?.(local, time);
+        if (plate) { plate.position.x = -pointer.x * 0.35; plate.position.y = -pointer.y * 0.2 + local * 0.4; }
+      },
+    };
+  }
+
+  const scenes = new Array(M);
+  function sceneFor(i) {
+    if (!scenes[i]) {
+      const el = els[i];
+      scenes[i] = el.dataset.scene === 'intro' ? buildIntro() : buildObject(el);
+      scenes[i].fit();
+      renderer.compileAsync?.(scenes[i].scene, camera);
+    }
+    return scenes[i];
+  }
+
+  /* ── transition: a barcode-scanner sweep reveals chapter B behind A ── */
+  const rtOpts = { type: THREE.HalfFloatType, samples: 4 };
+  const rtA = new THREE.WebGLRenderTarget(1, 1, rtOpts), rtB = new THREE.WebGLRenderTarget(1, 1, rtOpts);
+  const uniforms = {
+    tA: { value: rtA.texture }, tB: { value: rtB.texture }, uMix: { value: 0 }, uTime: { value: 0 },
+    uScan: { value: REDUCE ? 0 : 1 }, uGlow: { value: ACCENT.clone().multiplyScalar(3) },
+  };
+  const post = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+    uniforms, depthTest: false, depthWrite: false,
+    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+    fragmentShader: /* glsl */`
+      varying vec2 vUv;
+      uniform sampler2D tA, tB; uniform float uMix, uTime, uScan; uniform vec3 uGlow;
+      float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+      void main(){
+        vec4 a = texture2D(tA, vUv), b = texture2D(tB, vUv);
+        vec3 col;
+        if (uScan < 0.5) {
+          col = mix(a.rgb, b.rgb, uMix);                                   // reduced motion: plain crossfade
+        } else {
+          float band = floor(vUv.y * 46.0);                                 // horizontal bands, like a barcode read
+          float d = vUv.x + (hash(vec2(band, 3.0)) - 0.5) * 0.07;
+          float t = mix(-0.1, 1.1, uMix);
+          float keep = smoothstep(t - 0.003, t + 0.003, d);                // 1 = A not scanned yet
+          col = mix(b.rgb, a.rgb, keep);
+          float edge = 1.0 - smoothstep(0.0, 0.012, abs(d - t));
+          float trail = (1.0 - smoothstep(0.0, 0.18, t - d)) * step(d, t);  // freshly revealed strip
+          float lines = 0.5 + 0.5 * sin(gl_FragCoord.y * 1.6);
+          col += uGlow * (edge * 1.4 + trail * 0.12 * lines);
+          col *= 1.0 - trail * 0.25 * (1.0 - lines);
+        }
+        gl_FragColor = vec4(col, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+  }));
+  const postScene = new THREE.Scene(); postScene.add(post);
+  const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+  function resize() {
+    const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
+    const dpr = Math.min(devicePixelRatio || 1, w < 768 ? 1.5 : 2);
+    renderer.setPixelRatio(dpr); renderer.setSize(w, h, false);
+    rtA.setSize(Math.round(w * dpr), Math.round(h * dpr)); rtB.setSize(Math.round(w * dpr), Math.round(h * dpr));
+    Object.assign(view, { w, h, aspect: w / h, portrait: w / h < 0.9 });
+    camera.aspect = view.aspect; camera.fov = view.portrait ? 42 : 35; camera.updateProjectionMatrix();
+    scenes.forEach(s => s && s.fit());
+    step = Math.max(1, track.offsetHeight / M); readScroll(); dirty = true;
+  }
+  new ResizeObserver(resize).observe(canvas);
+  addEventListener('resize', resize);
+
+  /* ── input ── */
+  let sTarget = 0, sCur = 0;
+  function readScroll() { sTarget = clamp(scrollY / step || 0, 0, M - 1); dirty = true; }
+  addEventListener('scroll', readScroll, { passive: true });
+  addEventListener('pointermove', e => {
+    pointer.tx = e.clientX / innerWidth * 2 - 1; pointer.ty = -(e.clientY / innerHeight * 2 - 1); dirty = true;
+  }, { passive: true });
+
+  /* ── overlay copy + progress rail ── */
+  const shown = new Array(M).fill(-1);
+  let active = -1, stageOpacity = 1;
+  function overlay(s) {
+    for (let i = 0; i < M; i++) {
+      const d = s - i - (i === 0 ? 0 : 0.15);
+      let o = clamp(1 - Math.abs(d) / 0.45);
+      if ((i === 0 && d < 0) || (i === M - 1 && d > 0)) o = 1;
+      if (Math.abs(o - shown[i]) < 0.002) continue;
+      shown[i] = o;
+      const el = els[i];
+      el.style.opacity = o.toFixed(3);
+      el.style.visibility = o > 0 ? 'visible' : 'hidden';
+      el.style.transform = REDUCE ? '' : `translate3d(0, ${(-d * 48).toFixed(1)}px, 0)`;
+    }
+    const a = clamp(Math.floor(s + 0.35), 0, M - 1);
+    if (a !== active) { dots[active]?.removeAttribute('aria-current'); dots[a].setAttribute('aria-current', 'true'); active = a; }
+  }
+
+  /* ── loop ── */
+  let raf = 0, running = false, last = performance.now(), time = 0;
+  function frame(now) {
+    raf = requestAnimationFrame(frame);
+    const dt = clamp((now - last) / 1000, 0, 0.05); last = now;   // rAF time can precede performance.now() from play()
+    if (REDUCE) { if (!dirty) return; sCur = sTarget; pointer.x = pointer.tx; pointer.y = pointer.ty; }
+    else {
+      time += dt;
+      sCur += (sTarget - sCur) * (1 - Math.exp(-dt * 6)); if (Math.abs(sTarget - sCur) < 1e-4) sCur = sTarget;
+      const k = 1 - Math.exp(-dt * 3); pointer.x += (pointer.tx - pointer.x) * k; pointer.y += (pointer.ty - pointer.y) * k;
+    }
+    dirty = false;
+    overlay(sCur);
+
+    const past = (scrollY - (M - 1) * step) / step;
+    const op = past > 0 ? clamp(1 - past * 1.4) : 1;
+    if (op !== stageOpacity) { canvas.style.opacity = op; stageOpacity = op; }
+    if (op === 0) return;
+
+    const from = clamp(Math.floor(sCur), 0, M - 1), frac = clamp(sCur - from);
+    const mix = from < M - 1 ? smooth(HOLD, 1, frac) : 0;
+    if (from + 1 < M) sceneFor(from + 1);
+    camera.position.set(pointer.x * 0.25, pointer.y * 0.15, 7); camera.lookAt(0, 0, 0);
+
+    const A = sceneFor(from); A.update(frac, time);
+    renderer.setRenderTarget(rtA); renderer.render(A.scene, camera);
+    if (mix > 0) { const B = scenes[from + 1]; B.update(frac - 1, time); renderer.setRenderTarget(rtB); renderer.render(B.scene, camera); }
+    uniforms.uMix.value = mix; uniforms.uTime.value = time;
+    renderer.setRenderTarget(null); renderer.render(postScene, postCam);
+  }
+  function play() { if (running || document.hidden) return; running = true; last = performance.now(); dirty = true; raf = requestAnimationFrame(frame); }
+  function pause() { running = false; cancelAnimationFrame(raf); }
+  document.addEventListener('visibilitychange', () => (document.hidden ? pause() : play()));
+  // a lost context usually comes back (GPU reset, too many contexts): wait for it before falling back
+  let lostTimer = 0;
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); pause(); lostTimer = setTimeout(window.__fallback, 2000); });
+  canvas.addEventListener('webglcontextrestored', () => { clearTimeout(lostTimer); root.classList.remove('no-webgl'); dirty = true; play(); });
+
+  resize();
+  sCur = sTarget;
+  play();
+}
+</script>
+</body>
+</html>

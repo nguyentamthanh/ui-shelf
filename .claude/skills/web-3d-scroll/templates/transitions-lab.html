@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transitions lab — web-3d-scroll</title>
+<!--
+  Preview every chapter transition of the web-3d-scroll skill, and the canonical GLSL for them.
+  Open it from a dev server (copy to public/), optionally with your own images:
+    /transitions-lab.html?a=landing-pages/x-assets/plate-1.webp&b=landing-pages/x-assets/plate-2.webp
+  Click the image to move the centre used by iris / ripple / zoom.
+  To use a transition in a page: copy the COMMON block plus the tx_<name> functions you need
+  from #tx-lib into the page's post shader (see starter.html), and set data-transition on chapters.
+-->
+<style>
+  :root{--bg:#0d0f13;--ink:#eef1f5;--muted:#8a93a0;--line:rgba(255,255,255,.12);--accent:#ffb84d}
+  *{box-sizing:border-box;margin:0}
+  body{min-height:100vh;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,sans-serif;display:grid;grid-template-rows:auto 1fr auto}
+  header,footer{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
+  footer{border-top:1px solid var(--line);border-bottom:0;color:var(--muted)}
+  h1{font-size:15px;letter-spacing:.04em}
+  select,button{background:#181c23;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px 10px;font:inherit}
+  input[type=range]{width:min(360px,60vw);accent-color:var(--accent)}
+  label{display:flex;gap:8px;align-items:center;color:var(--muted)}
+  #stage{width:100%;height:100%;min-height:50vh;display:block;cursor:crosshair}
+  #info b{color:var(--accent)}
+</style>
+<script type="importmap">{ "imports": { "three": "https://unpkg.com/three@0.169.0/build/three.module.js" } }</script>
+</head>
+<body>
+<header>
+  <h1>Transitions lab</h1>
+  <select id="kind" aria-label="Transition"></select>
+  <label>t <input id="t" type="range" min="0" max="1" step="0.001" value="0.5"></label>
+  <label><input id="play" type="checkbox" checked> autoplay</label>
+</header>
+<canvas id="stage"></canvas>
+<footer><span id="info"></span></footer>
+
+<!-- ───────────── canonical transition library (copy from here) ───────────── -->
+<script type="x-shader/x-fragment" id="tx-lib">
+// ── COMMON ── uniforms + helpers every transition uses
+uniform sampler2D tA, tB;          // chapter A (leaving) and chapter B (arriving), rendered to targets
+uniform float uMix, uTime, uAspect; // progress 0..1, seconds, width / height
+uniform vec2 uCenter;              // focus point in uv (iris / ripple / zoom), e.g. where the hero object sits
+uniform vec3 uGlow;                // accent colour, HDR-ish (accent * 2..4)
+uniform int uKind;                 // which transition to run (index into the page's list)
+varying vec2 vUv;
+vec3 A(vec2 uv){ return texture2D(tA, clamp(uv, 0.0, 1.0)).rgb; }
+vec3 B(vec2 uv){ return texture2D(tB, clamp(uv, 0.0, 1.0)).rgb; }
+float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float noise(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y); }
+float fbm(vec2 p){ float v = 0.0, a = 0.5; for (int i = 0; i < 5; i++){ v += a * noise(p); p = p * 2.03 + vec2(1.7, 9.2); a *= 0.5; } return v; }
+
+// ── crossfade ── safe default; also the reduced-motion path for every page
+vec3 tx_crossfade(vec2 uv, float t){ return mix(A(uv), B(uv), t); }
+
+// ── burn ── (Kibori) noisy fire front climbs from the bottom, charred edge, ember glow
+vec3 tx_burn(vec2 uv, float t){
+  float d = fbm(vec2(uv.x * uAspect, uv.y) * 2.6 + vec2(0.0, uTime * 0.04)) * 0.7 + uv.y * 0.3;
+  float th = mix(-0.08, 1.08, t), w = 0.055;
+  float keep = smoothstep(th - 0.006, th + 0.006, d);
+  vec3 charred = A(uv) * mix(1.0, 0.12, 1.0 - smoothstep(0.0, w * 1.6, d - th));
+  return mix(B(uv), charred, keep) + uGlow * pow(1.0 - smoothstep(0.0, w, abs(d - th)), 2.0);
+}
+
+// ── scan ── (Halyard) banded scanner line sweeps left → right
+vec3 tx_scan(vec2 uv, float t){
+  float d = uv.x + (hash(vec2(floor(uv.y * 46.0), 3.0)) - 0.5) * 0.07;
+  float th = mix(-0.1, 1.1, t);
+  vec3 col = mix(B(uv), A(uv), smoothstep(th - 0.003, th + 0.003, d));
+  float edge = 1.0 - smoothstep(0.0, 0.012, abs(d - th));
+  float trail = (1.0 - smoothstep(0.0, 0.18, th - d)) * step(d, th);
+  float lines = 0.5 + 0.5 * sin(gl_FragCoord.y * 1.6);
+  return (col + uGlow * (edge * 1.4 + trail * 0.12 * lines)) * (1.0 - trail * 0.25 * (1.0 - lines));
+}
+
+// ── ink ── dark ink blooms out from the centre, B appears behind it
+vec3 tx_ink(vec2 uv, float t){
+  float d = fbm(vec2(uv.x * uAspect, uv.y) * 3.2 + 7.0) * 0.8 + length((uv - uCenter) * vec2(uAspect, 1.0)) * 0.5;
+  float th = mix(-0.05, 1.4, t);
+  float keep = smoothstep(th - 0.04, th + 0.04, d);
+  float edge = 1.0 - smoothstep(0.0, 0.08, abs(d - th));
+  return mix(mix(B(uv), vec3(0.015), edge * 0.85), A(uv), keep);
+}
+
+// ── melt ── B pours down from the top like sauce or honey, with drips and a glossy rim
+vec3 tx_melt(vec2 uv, float t){
+  float n1 = noise(vec2(uv.x * 7.0 * uAspect, 0.0)), n2 = noise(vec2(uv.x * 18.0 * uAspect, 3.0));
+      float drip = n1 * 0.3 + pow(n2, 3.0) * 0.55;                                   // smooth sheet + a few long rounded drips
+  float depth = 1.0 - uv.y, h = t * 1.7 - drip * 0.7;
+  float inB = smoothstep(h + 0.004, h - 0.004, depth);
+  vec2 ua = uv + vec2(0.0, 0.06 * t * smoothstep(0.15, 0.0, abs(depth - h)));   // A is dragged down ahead of the drip
+  vec2 ub = vec2(uv.x, uv.y - (1.0 - t) * 0.12);                                // B settles from above
+  float rim = 1.0 - smoothstep(0.0, 0.02, abs(depth - h));
+  return mix(A(ua), B(ub), inB) + uGlow * rim * 0.9 + vec3(pow(rim, 6.0) * 0.4);
+}
+
+// ── iris ── a wobbly circle pops open from uCenter, B zooms out slightly as it opens
+vec3 tx_iris(vec2 uv, float t){
+  vec2 p = (uv - uCenter) * vec2(uAspect, 1.0);
+  float r = length(p), e = t * t * (3.0 - 2.0 * t);
+  float R = e * (length(vec2(uAspect, 1.0)) + 0.1) + sin(atan(p.y, p.x) * 7.0 + uTime * 2.0) * 0.05 * t * (1.0 - t);
+  float inB = smoothstep(R + 0.004, R - 0.004, r);
+  vec2 ub = uCenter + (uv - uCenter) / (1.0 + 0.12 * (1.0 - t));
+  float ring = (1.0 - smoothstep(0.0, 0.025, abs(r - R))) * step(0.001, t) * step(t, 0.999);
+  return mix(A(uv) * (1.0 - 0.35 * t), B(ub), inB) + uGlow * ring * 1.2;
+}
+
+// ── ripple ── a water ring travels out from uCenter, refracting A and revealing B behind it
+vec3 tx_ripple(vec2 uv, float t){
+  vec2 p = (uv - uCenter) * vec2(uAspect, 1.0);
+  float r = length(p);
+  vec2 dir = r > 0.0 ? p / r : vec2(0.0);
+  float front = mix(-0.2, length(vec2(uAspect, 1.0)) + 0.2, t);
+  float near = smoothstep(0.35, 0.0, abs(r - front));
+  float wave = sin(r * 38.0 - t * 28.0) * 0.018 * sin(t * 3.14159);
+  vec2 off = dir / vec2(uAspect, 1.0) * wave * near;
+  float inB = smoothstep(front + 0.05, front - 0.15, r);
+  return mix(A(uv + off), B(uv - off), inB) + vec3(pow(near, 4.0) * abs(wave) * 6.0);
+}
+
+// ── zoom ── A punches in with a radial blur, cut with a flash, B lands from further in
+vec3 tx_zoom(vec2 uv, float t){
+  float e = t * t * (3.0 - 2.0 * t), k = smoothstep(0.35, 0.65, t), blur = 0.08 * sin(t * 3.14159);
+  float sa = 1.0 + e * 0.6, sb = 1.35 - e * 0.35;
+  vec3 a = vec3(0.0), b = vec3(0.0);
+  for (int i = 0; i < 8; i++) {
+    float f = float(i) / 7.0;
+    a += A(uCenter + (uv - uCenter) / (sa + blur * f));
+    b += B(uCenter + (uv - uCenter) / (sb + blur * f));
+  }
+  return mix(a, b, k) / 8.0 + vec3(pow(sin(t * 3.14159), 16.0) * 0.18);
+}
+
+// ── blinds ── vertical slats flip to B one after another, left → right
+vec3 tx_blinds(vec2 uv, float t){
+  float n = 12.0, f = fract(uv.x * n);
+  float tt = clamp((t - floor(uv.x * n) / n * 0.4) / 0.6, 0.0, 1.0);
+  float edge = (1.0 - smoothstep(0.0, 0.03, abs(f - tt))) * step(0.001, tt) * step(tt, 0.999);
+  return mix(A(uv) * (1.0 - 0.4 * tt), B(uv), step(f, tt)) + uGlow * edge * 0.5;
+}
+
+// ── pixel ── image breaks into blocks, blocks flip to B in random order, then resolve
+vec3 tx_pixel(vec2 uv, float t){
+  float m = sin(t * 3.14159);
+  float n = floor(mix(220.0, 14.0, m));
+  vec2 grid = vec2(n, max(1.0, floor(n / uAspect)));
+  vec2 q = (floor(uv * grid) + 0.5) / grid;
+  vec2 s = mix(uv, q, smoothstep(0.0, 0.25, m));
+  return mix(A(s), B(s), step(hash(floor(uv * vec2(24.0, 24.0 / uAspect))), t));
+}
+// ───────────── end of library ─────────────
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+
+/* name, mood, best for, intensity (1 calm … 3 loud) — mirrored in references/transitions.md */
+const CATALOG = [
+  ['crossfade', 'neutral, safe', 'anything; reduced-motion fallback', 1],
+  ['burn', 'warm, crafted, dramatic', 'craft, woodwork, BBQ, whisky, fashion editorials', 3],
+  ['scan', 'precise, technical', 'logistics, SaaS, hardware, fintech', 2],
+  ['ink', 'calm, editorial, artistic', 'tea, books, galleries, wellness', 2],
+  ['melt', 'indulgent, saucy, playful', 'burgers, desserts, chocolate, honey, cosmetics', 3],
+  ['iris', 'pop, cheerful, focused', 'food menus, kids, events, product reveals', 2],
+  ['ripple', 'fresh, cool, liquid', 'drinks, salads, skincare, water, spas', 2],
+  ['zoom', 'energetic, punchy', 'sports, gaming, fast food, launches', 3],
+  ['blinds', 'graphic, rhythmic', 'fashion, architecture, portfolios', 2],
+  ['pixel', 'digital, retro, glitchy', 'gaming, crypto, tech events', 2],
+];
+
+const lib = document.getElementById('tx-lib').textContent;
+const fragmentShader = `${lib}
+vec3 run(vec2 uv, float t){
+${CATALOG.map(([n], i) => `  if (uKind == ${i}) return tx_${n}(uv, t);`).join('\n')}
+  return tx_crossfade(uv, t);
+}
+void main(){
+  gl_FragColor = vec4(run(vUv, uMix), 1.0);
+  #include <colorspace_fragment>
+}`;
+
+const canvas = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false });
+const params = new URLSearchParams(location.search);
+
+function sampleTexture(label, c1, c2) {                 // a stand-in image when no ?a= / ?b= is given
+  const c = document.createElement('canvas'); c.width = 1280; c.height = 720;
+  const g = c.getContext('2d'), grd = g.createLinearGradient(0, 0, 1280, 720);
+  grd.addColorStop(0, c1); grd.addColorStop(1, c2); g.fillStyle = grd; g.fillRect(0, 0, 1280, 720);
+  for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(255,255,255,${Math.random() * 0.15})`; g.beginPath(); g.arc(Math.random() * 1280, Math.random() * 720, 20 + Math.random() * 90, 0, 7); g.fill(); }
+  g.fillStyle = 'rgba(255,255,255,.9)'; g.font = '700 260px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(label, 640, 380);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const load = (url, fallback) => {
+  if (!url) return fallback;
+  const t = new THREE.TextureLoader().load(url, () => { t.needsUpdate = true; }); t.colorSpace = THREE.SRGBColorSpace; return t;
+};
+const uniforms = {
+  tA: { value: load(params.get('a'), sampleTexture('A', '#1f3b73', '#0b1020')) },
+  tB: { value: load(params.get('b'), sampleTexture('B', '#a83a1c', '#2a0d05')) },
+  uMix: { value: 0.5 }, uTime: { value: 0 }, uAspect: { value: 16 / 9 },
+  uCenter: { value: new THREE.Vector2(0.5, 0.5) }, uGlow: { value: new THREE.Color('#ffb84d').multiplyScalar(2.5) }, uKind: { value: 0 },
+};
+const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+  uniforms, fragmentShader,
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+}));
+const scene = new THREE.Scene(); scene.add(mesh);
+const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+const kind = document.getElementById('kind'), slider = document.getElementById('t'), play = document.getElementById('play'), info = document.getElementById('info');
+CATALOG.forEach(([n], i) => kind.add(new Option(n, i)));
+const initial = CATALOG.findIndex(([n]) => n === params.get('kind'));
+kind.value = initial >= 0 ? initial : 1;
+function describe() { const [n, mood, best, lvl] = CATALOG[kind.value]; info.innerHTML = `<b>${n}</b> — ${mood} · best for ${best} · intensity ${'●'.repeat(lvl)}${'○'.repeat(3 - lvl)}`; }
+kind.addEventListener('change', describe); describe();
+slider.addEventListener('input', () => { play.checked = false; });
+canvas.addEventListener('click', e => {
+  const r = canvas.getBoundingClientRect();
+  uniforms.uCenter.value.set((e.clientX - r.left) / r.width, 1 - (e.clientY - r.top) / r.height);
+});
+
+function resize() {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(w, h, false);
+  uniforms.uAspect.value = w / h;
+}
+new ResizeObserver(resize).observe(canvas);
+
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const time = clock.getElapsedTime();
+  if (play.checked) slider.value = (0.5 - 0.5 * Math.cos(time * 1.2)).toFixed(3);   // ping-pong A ⇄ B
+  uniforms.uTime.value = time; uniforms.uMix.value = Number(slider.value); uniforms.uKind.value = Number(kind.value);
+  renderer.render(scene, cam);
+});
+window.__lab = { CATALOG, uniforms, renderer };
+</script>
+</body>
+</html>

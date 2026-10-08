@@ -1,0 +1,30 @@
+{
+  "outDir": "public/landing-pages/crisp-assets",
+  "rawDir": ".gemini-raw",
+  "style": "Mouth-watering commercial food photography on dark charcoal slate, warm side light with strong golden rim highlights, glossy sauces, visible steam, crumbs and droplets, 85mm lens, shallow depth of field, rich saturated but natural colours, crisp detail. No packaging, no branding.",
+  "images": [
+    { "id": "h0", "aspect": "16:9", "width": 1920, "prompt": "Hero spread for a burger, fried chicken and salad restaurant: a juicy cheeseburger, a basket of golden fried chicken and a colourful salad bowl arranged across a dark table, seen from a low three-quarter angle. Food fills the upper two thirds; the bottom third falls into dark shadow (text goes there)." },
+    { "id": "h1", "aspect": "16:9", "width": 1920, "prompt": "Hero shot of a double smash burger with melting cheddar dripping down the patties, toasted sesame brioche bun, pickles and onion, on the right half of the frame, steam rising, dark background. Left half calm and dark, bottom third dark (text goes there)." },
+    { "id": "h2", "aspect": "16:9", "width": 1920, "prompt": "Hero shot of crispy golden fried chicken pieces piled in a dark metal basket on the left half of the frame, honey being drizzled from above in a glossy ribbon, flying crumbs, dark background. Right half calm and dark, bottom third dark (text goes there)." },
+    { "id": "h3", "aspect": "16:9", "width": 1920, "prompt": "Top-down hero shot of a vibrant salad bowl on the right half of the frame: crisp greens, avocado, cherry tomatoes, grilled chicken slices, seeds, glistening water droplets, on a dark slate surface. Left half calm and dark, bottom third dark (text goes there)." },
+    { "id": "h4", "aspect": "16:9", "width": 1920, "prompt": "Hero shot of golden french fries in a paper cone and a tall glass of iced lemonade with a big frozen splash of liquid and ice cubes flying, on the left half of the frame, dark background with warm rim light. Right half calm and dark, bottom third dark (text goes there)." },
+
+    { "id": "cheese-pull", "aspect": "4:5", "width": 900, "prompt": "Macro close-up of a long stretchy cheese pull from a cheeseburger being pulled apart, glossy melted cheddar strands, dark background." },
+    { "id": "patty-grill", "aspect": "4:5", "width": 900, "prompt": "Close-up of two beef patties being smashed on a hot griddle, sizzling edges, smoke and sparks of grease, dark kitchen background." },
+    { "id": "chicken-crunch", "aspect": "4:5", "width": 900, "prompt": "Macro shot of a piece of fried chicken breaking open, ultra crispy craggy crust and juicy white meat, crumbs flying, dark background." },
+    { "id": "honey-drizzle", "aspect": "4:5", "width": 900, "prompt": "Close-up of golden honey drizzling from a wooden dipper onto crispy fried chicken wings sprinkled with chili flakes, dark background." },
+    { "id": "avocado-greens", "aspect": "4:5", "width": 900, "prompt": "Macro shot of sliced ripe avocado fanned over fresh green leaves with water droplets and seeds, dark slate background." },
+    { "id": "lemonade-pour", "aspect": "4:5", "width": 900, "prompt": "Close-up of fresh lemonade being poured over ice into a tall glass with lemon slices and mint, splashes and bubbles, dark background with warm rim light." },
+
+    { "id": "m-classic", "aspect": "1:1", "width": 800, "prompt": "Product shot of a classic cheeseburger with lettuce, tomato and cheddar on a sesame bun, centered on dark slate, studio light." },
+    { "id": "m-double", "aspect": "1:1", "width": 800, "prompt": "Product shot of a towering double smash burger with two patties, double cheese and caramelised onions, centered on dark slate, studio light." },
+    { "id": "m-spicy", "aspect": "1:1", "width": 800, "prompt": "Product shot of a spicy crispy fried chicken burger with red chili sauce, slaw and pickles on a brioche bun, centered on dark slate, studio light." },
+    { "id": "m-crispy6", "aspect": "1:1", "width": 800, "prompt": "Product shot of six pieces of golden crispy fried chicken in a dark bowl, centered on dark slate, studio light." },
+    { "id": "m-wings", "aspect": "1:1", "width": 800, "prompt": "Product shot of glossy honey glazed chicken wings with sesame and spring onion on a dark plate, centered on dark slate, studio light." },
+    { "id": "m-caesar", "aspect": "1:1", "width": 800, "prompt": "Product shot of a caesar salad with crispy chicken, croutons and shaved parmesan in a dark bowl, centered on dark slate, studio light." },
+    { "id": "m-harvest", "aspect": "1:1", "width": 800, "prompt": "Product shot of a harvest bowl with quinoa, roasted sweet potato, kale, avocado and pomegranate seeds, top-down, centered on dark slate, studio light." },
+    { "id": "m-fries", "aspect": "1:1", "width": 800, "prompt": "Product shot of a combo of golden fries and a glass of iced lemonade with mint, centered on dark slate, studio light." },
+
+    { "id": "cover", "aspect": "4:3", "width": 1200, "out": "cover.webp", "prompt": "Reuses h0 (copy .gemini-raw/h0.png to .gemini-raw/cover.png)." }
+  ]
+}

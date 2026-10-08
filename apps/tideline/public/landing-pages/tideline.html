@@ -1,0 +1,716 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TIDELINE — From port to doorstep</title>
+<meta name="description" content="Ocean freight, trucking and customs clearance across Southeast Asia, run by one team that answers for every mile.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&family=Inter:wght@400;500;600&display=swap">
+<script>
+  /* Safety net: without WebGL the page still reads top to bottom; the views simply stay empty. */
+  window.__fallback = function () { document.documentElement.classList.add('no-webgl'); };
+  setTimeout(function () { if (!window.__stage) window.__fallback(); }, 8000);
+</script>
+<style>
+/* ── 1. tokens ─────────────────────────────────────────────────────────── */
+:root{
+  --night:#05070d; --paper:#f3f4f6; --white:#ffffff; --ink:#0b0d12; --grey:#8d94a1; --soft:#c9cdd4;
+  --blue:#2459ff; --accent:#ff6a2b; --line-d:rgba(255,255,255,.12); --line-l:rgba(11,13,18,.1);
+  --display:"Archivo",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif;
+  --pad:clamp(16px,4vw,64px); --side:clamp(16px,11vw,200px);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--night);color:var(--ink);font:400 16px/1.55 var(--body);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+body{overflow-x:clip;background:var(--paper)}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit}
+img{display:block;max-width:100%}
+.display{font-family:var(--display);font-stretch:118%;font-weight:800;text-transform:uppercase;letter-spacing:-.02em;line-height:.9}
+
+/* one fixed canvas renders every 3D view; sections only reserve the space (.view) */
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.view{position:absolute;inset:0}
+section{position:relative}
+.copy{position:relative;z-index:2}
+
+/* ── 2. chrome ── */
+.top{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:18px var(--pad);pointer-events:none}
+.top>*{pointer-events:auto}
+.logo{display:flex;align-items:center;gap:10px;color:#fff;mix-blend-mode:difference;font:800 15px/1 var(--display);font-stretch:125%;letter-spacing:.06em}
+.logo svg{width:26px;height:26px}
+.quote-pill{padding:11px 18px;border-radius:999px;background:var(--accent);color:#170800;font-weight:600;font-size:14px;transition:transform .2s,filter .2s}
+.quote-pill:hover{transform:translateY(-1px);filter:brightness(1.08)}
+.side{position:fixed;left:var(--pad);top:96px;z-index:20;display:flex;flex-direction:column;gap:6px;color:#fff;mix-blend-mode:difference;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+.side a{opacity:.55;transition:opacity .2s}
+.side a:hover,.side a[aria-current="true"]{opacity:1}
+.menu-btn{display:none;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.12);backdrop-filter:blur(8px);color:#fff;mix-blend-mode:normal}
+
+/* ── 3. hero: sticky stage with the globe ── */
+.hero{height:230vh;background:var(--night);color:#fff}
+.hero .stick{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+/* sticky boxes are stacking contexts: lift them above the canvas so their copy and washes sit on top of the 3D */
+.hero .stick,.yard .stick{z-index:2}
+.hero-copy{position:absolute;left:var(--side);bottom:clamp(40px,10vh,140px);width:min(860px,calc(100vw - var(--side) - var(--pad)))}
+.eyebrow{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:600;letter-spacing:.2em;text-transform:uppercase}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--accent)}
+.hero h1{margin:18px 0 20px;font-size:clamp(46px,min(7.2vw,12vh),124px)}   /* bounded by height too, so short laptop screens keep it under the header */
+.hero p{max-width:44ch;color:#c4c9d3;font-size:clamp(15px,1.15vw,17px)}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:999px;font-weight:600;font-size:14px;border:1px solid transparent;cursor:pointer;transition:transform .2s,background .2s,color .2s}
+.btn:hover{transform:translateY(-1px)}
+.btn.light{background:#fff;color:var(--ink)}
+.btn.ghost{border-color:rgba(255,255,255,.35);color:#fff}
+.btn.dark{background:var(--ink);color:#fff}
+.btn.accent{background:var(--accent);color:#170800}
+.live{position:absolute;right:var(--pad);bottom:clamp(48px,12vh,140px);z-index:2;display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:999px;background:rgba(255,255,255,.08);backdrop-filter:blur(10px);font-size:13px;color:#dfe3ea}
+.live i{width:8px;height:8px;border-radius:50%;background:#3ddc84;box-shadow:0 0 0 0 rgba(61,220,132,.6);animation:ping 1.8s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 10px rgba(61,220,132,0)}100%{box-shadow:0 0 0 0 rgba(61,220,132,0)}}
+.wash{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;background:linear-gradient(0deg,var(--blue) 0%,rgba(36,89,255,.55) 35%,rgba(36,89,255,0) 70%)}
+.whiteout{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;background:var(--paper)}
+
+/* ── 4. light sections ── */
+.light{background:var(--paper)}
+.wrap{padding:clamp(80px,14vh,160px) var(--pad) clamp(80px,14vh,160px) var(--side)}
+.intro .grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(32px,6vw,96px);align-items:end}
+.two{font-size:clamp(40px,5.6vw,96px)}
+.two span{display:block;color:var(--soft)}
+.card-img{width:min(260px,40vw);aspect-ratio:4/3;margin-bottom:28px;border-radius:14px;overflow:hidden;box-shadow:0 20px 50px rgba(11,13,18,.18)}
+.card-img img{width:100%;height:100%;object-fit:cover}
+.lead{max-width:46ch;color:#4a505c}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:40px;border-top:1px solid var(--line-l);padding-top:24px}
+.stat b{display:block;font:800 clamp(34px,3.6vw,60px)/.9 var(--display);font-stretch:108%;letter-spacing:-.03em;white-space:nowrap}
+.stat span{display:block;margin-top:8px;font-size:13px;color:#6a707c}
+
+/* yard: sticky split, copy left, 3D right */
+.yard{height:260vh}
+.yard .stick{position:sticky;top:0;height:100vh;height:100svh;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr);align-items:center;padding:0 var(--pad) 0 var(--side);overflow:hidden}
+.yard .view{position:absolute;inset:0}
+.yard h2{font-size:clamp(40px,5.6vw,92px)}
+.steps{list-style:none;margin-top:34px;display:grid;gap:4px}
+.steps li{display:grid;grid-template-columns:44px 1fr;gap:6px;padding:14px 0;border-top:1px solid var(--line-l);color:#9aa0ab;transition:color .3s}
+.steps li b{font:700 13px/1.4 var(--display);letter-spacing:.06em}
+.steps li strong{display:block;font:700 19px/1.2 var(--display);font-stretch:112%;color:inherit}
+.steps li p{grid-column:2;font-size:14px;max-height:0;overflow:hidden;opacity:0;transition:max-height .4s,opacity .4s}
+.steps li.on{color:var(--ink)}
+.steps li.on b{color:var(--accent)}
+.steps li.on p{max-height:80px;opacity:1;color:#4a505c}
+
+/* road band */
+.road{height:78vh;min-height:460px;background:var(--night);color:#fff;overflow:hidden}
+.road .copy{position:absolute;left:var(--side);top:clamp(32px,8vh,80px);right:var(--pad);display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.road h2{font-size:clamp(34px,4.6vw,72px)}
+.road .specs{display:flex;gap:28px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#9aa1ad}
+.road .specs b{display:block;margin-top:6px;font:800 26px/1 var(--display);font-stretch:112%;letter-spacing:0;color:#fff}
+
+/* proof: three columns with the live timeline in the middle */
+.proof .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,.8fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:start}
+.proof h2{font-size:clamp(38px,4.8vw,80px)}
+.panel{position:relative;background:var(--night);color:#fff;border-radius:22px;padding:26px 24px;min-height:520px;overflow:hidden}
+.panel .ref{font-size:12px;color:#9aa1ad;letter-spacing:.08em}
+.panel .ref b{display:block;margin-top:4px;font:800 22px/1 var(--display);font-stretch:112%;color:#fff;letter-spacing:.02em}
+.tlw{position:relative;margin-top:26px}
+.tl{list-style:none;position:relative;padding-left:28px}
+.tl::before{content:"";position:absolute;left:6px;top:6px;bottom:6px;width:2px;background:rgba(255,255,255,.12)}
+.tlw .fill{position:absolute;z-index:1;left:6px;top:6px;width:2px;height:0;background:linear-gradient(var(--accent),var(--blue));transition:height .4s}
+.tl li{position:relative;padding:0 0 22px;color:#6f7684;transition:color .3s}
+.tl li::before{content:"";position:absolute;left:-27px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--night);border:2px solid #3a404c;transition:background .3s,border-color .3s}
+.tl li.done{color:#fff}
+.tl li.done::before{background:var(--accent);border-color:var(--accent)}
+.tl li strong{display:block;font-weight:600;font-size:15px}
+.tl li span{font-size:12px;color:#8a91a0}
+.feat{display:grid;gap:22px}
+.feat div{display:grid;grid-template-columns:44px 1fr;gap:14px;padding-bottom:22px;border-bottom:1px solid var(--line-l)}
+.feat svg{width:40px;height:40px;padding:9px;border-radius:12px;background:#fff;stroke:var(--blue);fill:none;stroke-width:1.8;box-shadow:0 6px 18px rgba(11,13,18,.08)}
+.feat strong{display:block;font:700 18px/1.2 var(--display);font-stretch:112%}
+.feat p{font-size:14px;color:#5a606c}
+
+/* ocean: full-bleed aerial photo that pushes in as it scrolls */
+.ocean{height:120vh;overflow:hidden;background:#06204f;color:#fff}
+.ocean img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;will-change:transform}
+.ocean::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(5,7,13,.65),transparent 45%)}
+.ocean .copy{position:absolute;left:var(--side);right:var(--pad);bottom:clamp(40px,10vh,110px);z-index:2}
+.ocean h2{font-size:clamp(40px,6.4vw,104px)}
+.ocean p{margin-top:14px;max-width:46ch;color:#dbe4ff}
+
+/* testimonial */
+.voice .row{display:grid;grid-template-columns:minmax(160px,260px) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:start}
+.voice figure img{border-radius:16px;aspect-ratio:4/5;object-fit:cover;width:100%}
+.voice figcaption{margin-top:12px;font-size:13px;color:#5a606c}
+.voice figcaption b{display:block;color:var(--ink);font-size:15px}
+.voice blockquote{font:500 clamp(20px,2.1vw,30px)/1.45 var(--body);letter-spacing:-.01em;color:var(--ink)}
+.voice blockquote::before{content:"“";display:block;font:800 80px/0.6 var(--display);color:var(--accent);margin-bottom:12px}
+
+/* final call to action */
+.cta{background:var(--night);color:#fff}
+.cta .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,96px);align-items:end}
+.cta h2{font-size:clamp(48px,8vw,128px)}
+form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:grid;gap:6px;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#9aa1ad}
+input,select{width:100%;min-width:0;padding:14px;border-radius:12px;border:1px solid var(--line-d);background:rgba(255,255,255,.04);font-size:15px;letter-spacing:0;text-transform:none;color:#fff;outline:none;transition:border-color .2s}
+input:focus,select:focus{border-color:var(--accent)}
+select option{color:var(--ink)}
+form .btn{grid-column:1/-1;justify-content:center}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;margin-top:100px;padding-top:22px;border-top:1px solid var(--line-d);font-size:13px;color:#8a91a0}
+.toast{position:fixed;left:50%;bottom:24px;z-index:30;transform:translate(-50%,160%);visibility:hidden;max-width:calc(100vw - 32px);padding:13px 20px;border-radius:999px;background:#fff;color:var(--ink);font-weight:600;font-size:14px;box-shadow:0 14px 40px rgba(0,0,0,.35);transition:transform .35s cubic-bezier(.3,1.4,.5,1),visibility 0s .35s}
+.toast.show{transform:translate(-50%,0);visibility:visible;transition-delay:0s}
+[data-rv]{opacity:0;transform:translateY(26px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+[data-rv].in{opacity:1;transform:none}
+
+/* ── 5. responsive ── */
+@media (max-width:980px){
+  .intro .grid,.cta .grid,.proof .cols{grid-template-columns:1fr}
+  .yard .stick{grid-template-columns:1fr;align-items:end;padding-bottom:48px}
+  .yard .view{inset:0 0 42% 0}
+  .panel{min-height:0}
+}
+@media (max-width:767px){
+  :root{--side:var(--pad)}
+  .side{display:none;top:72px;left:0;right:0;padding:20px var(--pad);gap:14px;font-size:14px;background:rgba(5,7,13,.96);mix-blend-mode:normal}
+  .side.open{display:flex}
+  .menu-btn{display:grid;place-items:center}
+  .quote-pill{padding:10px 14px;font-size:13px}
+  .hero-copy{bottom:96px}
+  .live{left:var(--pad);right:auto;bottom:32px}
+  .stats{grid-template-columns:1fr 1fr}
+  .voice .row{grid-template-columns:1fr}
+  .voice figure{max-width:220px}
+  form{grid-template-columns:1fr}
+  .road .specs{gap:18px}
+}
+@media (max-height:560px){ .hero h1{font-size:clamp(40px,7vw,90px)} .live{display:none} }
+@media (prefers-reduced-motion:reduce){
+  [data-rv]{transition:none;opacity:1;transform:none}
+  .live i{animation:none}
+}
+html.no-webgl .hero .view{background:radial-gradient(circle at 78% 45%,#0b1a3a 0 24%,rgba(36,89,255,.55) 25%,transparent 34%)}
+html.no-webgl .yard .view,html.no-webgl .road .view{background:url("tideline-assets/highway.webp") center/cover;opacity:.25}
+</style>
+<noscript><style>[data-rv]{opacity:1;transform:none}</style></noscript>
+<script type="importmap">
+  { "imports": { "three": "https://unpkg.com/three@0.169.0/build/three.module.js" } }
+</script>
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<header class="top">
+  <a class="logo" href="#top" aria-label="Tideline — home">
+    <svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="13" cy="13" r="11"/><path d="M4 15c3-3 6-3 9 0s6 3 9 0"/></svg>
+    TIDELINE
+  </a>
+  <div style="display:flex;gap:10px;align-items:center">
+    <a class="quote-pill" href="#contact">Get a quote</a>
+    <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false">☰</button>
+  </div>
+</header>
+<nav class="side" aria-label="Sections">
+  <a href="#company">Company</a>
+  <a href="#services">Services</a>
+  <a href="#network">Network</a>
+  <a href="#tracking">Tracking</a>
+  <a href="#ocean">Ocean</a>
+  <a href="#contact">Contact</a>
+</nav>
+
+<main>
+  <!-- 1. hero: the globe -->
+  <section class="hero" id="top">
+    <div class="stick">
+      <div class="view" data-view="globe"></div>
+      <div class="hero-copy copy" data-fade>
+        <div class="eyebrow">One network</div>
+        <h1 class="display">From port<br>to your<br>doorstep</h1>
+        <p>Ocean freight, trucking and customs clearance across Southeast Asia, run by one team that answers for every mile.</p>
+        <div class="btns"><a class="btn light" href="#contact">Book a call →</a><a class="btn ghost" href="#services">Explore services</a></div>
+      </div>
+      <div class="live copy" data-fade><i></i><span id="live">1,284 shipments moving right now</span></div>
+      <div class="wash"></div>
+      <div class="whiteout"></div>
+    </div>
+  </section>
+
+  <!-- 2. statement + numbers -->
+  <section class="intro light" id="company">
+    <div class="wrap grid">
+      <div data-rv>
+        <div class="card-img"><img src="tideline-assets/highway.webp" alt="Trucks streaming through a highway interchange at dusk" width="900" height="672" loading="lazy" decoding="async"></div>
+        <h2 class="display two">No handoffs.<span>No guesswork.</span></h2>
+      </div>
+      <div data-rv>
+        <p class="lead">Most shipments change hands five or six times between factory and shelf. Ours change hands once: from you to us. One booking covers the sea leg, the truck, the paperwork and the last mile — and one person owns the outcome.</p>
+        <div class="stats">
+          <div class="stat"><b data-count="3200" data-suffix="+">0</b><span>containers a month</span></div>
+          <div class="stat"><b data-count="48">0</b><span>ports served</span></div>
+          <div class="stat"><b data-count="9">0</b><span>countries by road</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. yard: scroll-scrubbed reach stacker -->
+  <section class="yard light" id="services">
+    <div class="stick">
+      <div class="view" data-view="stacker"></div>
+      <div class="copy">
+        <div class="eyebrow" style="color:var(--ink)">Terminal &amp; yard</div>
+        <h2 class="display" style="margin-top:16px">Handled with<br>care, at scale</h2>
+        <ol class="steps">
+          <li data-at="0"><b>01</b><div><strong>Discharge</strong></div><p>Boxes come off the vessel and are scanned into our yard system within minutes.</p></li>
+          <li data-at="0.34"><b>02</b><div><strong>Stack</strong></div><p>Reach stackers place each container by priority, so urgent cargo is always on top.</p></li>
+          <li data-at="0.68"><b>03</b><div><strong>Release</strong></div><p>Customs cleared in-house, gate pass issued, truck already waiting at the bay.</p></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. road band: the truck drives across as you scroll -->
+  <section class="road" id="network">
+    <div class="view" data-view="truck"></div>
+    <div class="copy">
+      <h2 class="display">Linehaul<br>without borders</h2>
+      <div class="specs"><div>Countries<b>9</b></div><div>Own fleet<b>420</b></div><div>Avg. transit<b>36 h</b></div></div>
+    </div>
+  </section>
+
+  <!-- 5. proof at every checkpoint -->
+  <section class="proof light" id="tracking">
+    <div class="wrap cols">
+      <div data-rv>
+        <div class="eyebrow">Visibility</div>
+        <h2 class="display" style="margin:16px 0 20px">Proof at<br>every<br>checkpoint</h2>
+        <p class="lead">Every scan, gate move and customs release lands on one timeline — for you, your customer and our team. No chasing emails to find out where a box is.</p>
+      </div>
+      <div class="panel" data-rv>
+        <div class="ref">Shipment<b>TDL-24-08817</b></div>
+        <div class="tlw"><i class="fill" aria-hidden="true"></i><ul class="tl">
+          <li data-at="0.05"><strong>Booking confirmed</strong><span>Ho Chi Minh City · 08:12</span></li>
+          <li data-at="0.18"><strong>Picked up at factory</strong><span>Binh Duong · 14:40</span></li>
+          <li data-at="0.31"><strong>Gated in at Cat Lai</strong><span>Port of Saigon · 19:05</span></li>
+          <li data-at="0.44"><strong>Loaded on vessel</strong><span>Voyage 2408E · 02:30</span></li>
+          <li data-at="0.57"><strong>Arrived Port Klang</strong><span>Malaysia · Day 3</span></li>
+          <li data-at="0.70"><strong>Customs cleared</strong><span>In-house broker · 41 min</span></li>
+          <li data-at="0.83"><strong>Delivered</strong><span>Shah Alam DC · on time</span></li>
+        </ul></div>
+      </div>
+      <div class="feat" data-rv>
+        <div><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><strong>24/7 operations desk</strong><p>A real person picks up, at any hour, in your language.</p></div></div>
+        <div><svg viewBox="0 0 24 24"><path d="M4 7h16v12H4z"/><path d="M8 7V4h8v3M8 12h8M8 15h5"/></svg><div><strong>Customs brokers in-house</strong><p>Licensed teams in six countries clear cargo before it lands.</p></div></div>
+        <div><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><div><strong>Live tracking</strong><p>GPS on every truck, milestone alerts on every box.</p></div></div>
+        <div><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><div><strong>Cargo insurance</strong><p>All-risk cover included on every full container.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. ocean: full-bleed aerial -->
+  <section class="ocean" id="ocean">
+    <img src="tideline-assets/ship-aerial.webp" alt="A container ship seen from directly above on deep blue water" width="2000" height="1116" loading="lazy" decoding="async">
+    <div class="copy">
+      <div class="eyebrow">Ocean freight</div>
+      <h2 class="display" style="margin-top:16px">Weekly sailings<br>to 48 ports</h2>
+      <p>Fixed allocations on the main intra-Asia and transpacific loops, so your space is there even in peak season.</p>
+    </div>
+  </section>
+
+  <!-- 7. a customer, in their words -->
+  <section class="voice light">
+    <div class="wrap row">
+      <figure data-rv>
+        <img src="tideline-assets/portrait.webp" alt="Portrait of a smiling operations director" width="700" height="869" loading="lazy" decoding="async">
+        <figcaption><b>Linh Tran</b>Head of Supply Chain, home-furnishings importer</figcaption>
+      </figure>
+      <blockquote data-rv>We moved our whole regional import programme to Tideline in one quarter. They flagged a paperwork problem before our goods had even sailed, and since then every container has landed on the day they promised. It feels like having our own logistics department, without the overhead.</blockquote>
+    </div>
+  </section>
+
+  <!-- 8. call to action -->
+  <section class="cta" id="contact">
+    <div class="wrap">
+      <div class="grid">
+        <div data-rv>
+          <div class="eyebrow">Get a quote</div>
+          <h2 class="display" style="margin-top:16px">Ready<br>to ship?</h2>
+        </div>
+        <form id="quote" data-rv novalidate>
+          <label>Origin<input name="from" placeholder="Ho Chi Minh City" autocomplete="off"></label>
+          <label>Destination<input name="to" placeholder="Singapore" autocomplete="off"></label>
+          <label>Cargo<select name="mode"><option>20′ container</option><option>40′ container</option><option>40′ high cube</option><option>Less than container</option><option>Air freight</option></select></label>
+          <label>Ready date<input name="date" type="date"></label>
+          <button class="btn accent" type="submit">Get my rate →</button>
+        </form>
+      </div>
+      <footer class="foot"><span>© Tideline</span><span>Ho Chi Minh City · Singapore · Port Klang · Bangkok</span><span>Demo page — fictional company</span></footer>
+    </div>
+  </section>
+</main>
+<div class="toast" role="status" aria-live="polite"></div>
+
+<script type="module">
+import * as THREE from 'three';
+
+const root = document.documentElement;
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+const lerp = (a, b, t) => a + (b - a) * t;
+
+/* ── page behaviour that works with or without WebGL ── */
+const rv = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); rv.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+document.querySelectorAll('[data-rv]').forEach(el => rv.observe(el));
+
+const counters = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  counters.unobserve(e.target);
+  const el = e.target, end = Number(el.dataset.count), suf = el.dataset.suffix || '';
+  const t0 = performance.now(), dur = REDUCE ? 0 : 1400;
+  (function tick(now) {
+    const k = dur ? clamp((now - t0) / dur) : 1, v = Math.round(end * (1 - Math.pow(1 - k, 3)));
+    el.textContent = v.toLocaleString('en-US') + suf;
+    if (k < 1) requestAnimationFrame(tick);
+  })(t0);
+}), { threshold: 0.6 });
+document.querySelectorAll('[data-count]').forEach(el => counters.observe(el));
+
+const toast = document.querySelector('.toast');
+let toastT = 0;
+const say = m => { toast.textContent = m; toast.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => toast.classList.remove('show'), 2800); };
+document.getElementById('quote').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target, from = f.from.value.trim(), to = f.to.value.trim();
+  if (!from || !to) { say('Add an origin and a destination first'); (from ? f.to : f.from).focus(); return; }
+  say(`Demo — a ${f.mode.value} rate for ${from} → ${to} would arrive within the hour`);
+});
+
+const menuBtn = document.querySelector('.menu-btn'), side = document.querySelector('.side');
+menuBtn.addEventListener('click', () => { const o = side.classList.toggle('open'); menuBtn.setAttribute('aria-expanded', o); });
+side.addEventListener('click', e => { if (e.target.closest('a')) { side.classList.remove('open'); menuBtn.setAttribute('aria-expanded', false); } });
+const sections = [...side.querySelectorAll('a')].map(a => document.querySelector(a.getAttribute('href')));
+const navIO = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) side.querySelectorAll('a').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + e.target.id));
+}), { rootMargin: '-45% 0px -50% 0px' });
+sections.forEach(s => s && navIO.observe(s));
+
+let live = 1284;
+setInterval(() => { if (!document.hidden && !REDUCE) { live += Math.round(Math.random() * 4 - 1.5); document.getElementById('live').textContent = `${live.toLocaleString('en-US')} shipments moving right now`; } }, 2400);
+
+/* scroll progress helpers */
+const vh = () => innerHeight;
+const stickyP = el => { const r = el.getBoundingClientRect(); return clamp(-r.top / Math.max(1, r.height - vh())); };
+const passP = el => { const r = el.getBoundingClientRect(); return clamp((vh() - r.top) / (vh() + r.height)); };
+
+/* DOM parts driven by scroll (run every frame, cheap) */
+const hero = document.querySelector('.hero'), yard = document.querySelector('.yard'), road = document.querySelector('.road');
+const proof = document.querySelector('.proof'), ocean = document.querySelector('.ocean');
+const fades = hero.querySelectorAll('[data-fade]'), wash = hero.querySelector('.wash'), whiteout = hero.querySelector('.whiteout');
+const steps = [...yard.querySelectorAll('.steps li')], tl = [...proof.querySelectorAll('.tl li')], fill = proof.querySelector('.tlw .fill');
+const oceanImg = ocean.querySelector('img');
+function domFrame() {
+  const ph = stickyP(hero);
+  fades.forEach(f => { f.style.opacity = (1 - smooth(0.05, 0.4, ph)).toFixed(3); f.style.transform = `translateY(${(-ph * 60).toFixed(1)}px)`; });
+  wash.style.opacity = smooth(0.35, 0.8, ph).toFixed(3);
+  whiteout.style.opacity = smooth(0.82, 1, ph).toFixed(3);
+  const py = stickyP(yard);
+  steps.forEach(li => li.classList.toggle('on', py >= Number(li.dataset.at) && (li.nextElementSibling ? py < Number(li.nextElementSibling.dataset.at) : true)));
+  const pp = clamp((vh() * 0.75 - proof.querySelector('.panel').getBoundingClientRect().top) / (proof.querySelector('.panel').offsetHeight * 1.1));
+  tl.forEach(li => li.classList.toggle('done', pp >= Number(li.dataset.at)));
+  const last = tl.filter(li => li.classList.contains('done')).pop();
+  fill.style.height = last ? `${last.offsetTop + 8}px` : '0px';
+  const po = passP(ocean);
+  oceanImg.style.transform = REDUCE ? '' : `scale(${(1.28 - po * 0.24).toFixed(4)}) translateY(${((po - 0.5) * -6).toFixed(2)}%)`;
+}
+addEventListener('scroll', domFrame, { passive: true }); addEventListener('resize', domFrame); domFrame();
+
+/* ── WebGL: one renderer, one fixed canvas, a scissored viewport per .view ── */
+const canvas = document.getElementById('gl');
+let renderer = null;
+/* software rasterisers (SwiftShader, llvmpipe — VMs, remote desktops, some embedded browsers) can't afford
+   MSAA + shadows across several views; they get a lighter path instead of a GPU watchdog reset */
+const probe = (() => {
+  try {
+    const g = document.createElement('canvas').getContext('webgl2'); if (!g) return '';
+    const x = g.getExtension('WEBGL_debug_renderer_info'), name = x ? String(g.getParameter(x.UNMASKED_RENDERER_WEBGL)) : '';
+    g.getExtension('WEBGL_lose_context')?.loseContext();          // free the slot straight away
+    return name;
+  } catch { return ''; }
+})();
+const LITE = /swiftshader|llvmpipe|software|basic render/i.test(probe) || (navigator.hardwareConcurrency || 8) <= 2;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: !LITE && devicePixelRatio < 2, alpha: true, powerPreference: 'high-performance' }); }
+catch (err) { console.warn('WebGL unavailable', err); }
+if (!renderer) window.__fallback();
+else { window.__stage = true; window.__renderer = renderer; start(); }
+
+function start() {
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.setClearColor(0x000000, 0);
+  renderer.shadowMap.enabled = !LITE;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  const ACCENT = new THREE.Color('#ff6a2b'), BLUE = new THREE.Color('#2459ff');
+  const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+  addEventListener('pointermove', e => { pointer.tx = e.clientX / innerWidth * 2 - 1; pointer.ty = -(e.clientY / innerHeight * 2 - 1); }, { passive: true });
+
+  /* procedural textures (no text, no logos) */
+  const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+  const shade = (hex, k) => { const c = new THREE.Color(hex); c.offsetHSL(0, 0, k); return `#${c.getHexString()}`; };
+  const corrugated = hex => canvasTex(512, 256, (g, w, h) => {
+    g.fillStyle = hex; g.fillRect(0, 0, w, h);
+    for (let x = 0; x < w; x += 14) { const d = g.createLinearGradient(x, 0, x + 14, 0); d.addColorStop(0, shade(hex, -0.09)); d.addColorStop(0.5, shade(hex, 0.07)); d.addColorStop(1, shade(hex, -0.09)); g.fillStyle = d; g.fillRect(x, 10, 14, h - 20); }
+    g.fillStyle = shade(hex, -0.18); g.fillRect(0, 0, w, 10); g.fillRect(0, h - 10, w, 10); g.fillRect(0, 0, 8, h); g.fillRect(w - 8, 0, 8, h);
+  });
+  const doors = hex => canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = shade(hex, -0.04); g.fillRect(0, 0, w, h);
+    g.fillStyle = shade(hex, -0.18); g.fillRect(0, 0, w, 10); g.fillRect(0, h - 10, w, 10); g.fillRect(0, 0, 10, h); g.fillRect(w - 10, 0, 10, h); g.fillRect(w / 2 - 2, 10, 4, h - 20);
+    for (const x of [44, 92, 164, 212]) { g.fillStyle = '#2b2f35'; g.fillRect(x - 3, 14, 6, h - 28); }
+  });
+  /* a container box: long axis along `axis` ('x' or 'z'), corrugated sides, doors at one end */
+  function container(hex, L, H, W, axis = 'z') {
+    const side = new THREE.MeshStandardMaterial({ map: corrugated(hex), roughness: 0.55, metalness: 0.35 });
+    const end = new THREE.MeshStandardMaterial({ map: doors(hex), roughness: 0.55, metalness: 0.35 });
+    const top = new THREE.MeshStandardMaterial({ color: shade(hex, -0.05), roughness: 0.6, metalness: 0.3 });
+    const m = axis === 'z'
+      ? new THREE.Mesh(new THREE.BoxGeometry(W, H, L), [side, side, top, top, end, end])
+      : new THREE.Mesh(new THREE.BoxGeometry(L, H, W), [end, end, top, top, side, side]);
+    m.castShadow = m.receiveShadow = true; return m;
+  }
+  const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.45, metalness: 0.3, ...o });
+  const box = (w, h, d, m) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.castShadow = b.receiveShadow = true; return b; };
+  /* a wheel whose axle runs along z: roll it with wheel.rotation.z */
+  const wheel = (r, wdt) => {
+    const axle = new THREE.Group(), g = new THREE.Group();
+    const tyre = new THREE.Mesh(new THREE.CylinderGeometry(r, r, wdt, 28), mat('#121418', { roughness: 0.9, metalness: 0 }));
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.5, r * 0.5, wdt + 0.02, 6), mat('#9aa1ad', { metalness: 0.8, roughness: 0.3 }));
+    tyre.castShadow = true; g.add(tyre, hub); g.rotation.x = Math.PI / 2; axle.add(g); return axle;
+  };
+
+  /* ── view 1: the globe ── */
+  function globeView() {
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100); camera.position.set(0, 0, 11);
+    const g = new THREE.Group(), R = 2.6; scene.add(g);
+    const tilt = new THREE.Group(); tilt.add(g); scene.add(tilt);
+    g.add(new THREE.Mesh(new THREE.SphereGeometry(R, 96, 64), new THREE.MeshBasicMaterial({ color: '#060a14' })));
+    const fresnel = (radius, color, power, strength, side, rim) => new THREE.Mesh(new THREE.SphereGeometry(radius, 96, 64), new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side,
+      uniforms: { c: { value: color }, p: { value: power }, s: { value: strength }, rim: { value: rim } },
+      vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
+      fragmentShader: `uniform vec3 c; uniform float p, s, rim; varying vec3 vN; varying vec3 vV;
+        void main(){ float f = pow(1.0 - abs(dot(vN, vV)), p);
+          float mask = rim > 0.5 ? smoothstep(-0.2, 0.9, vN.y * 0.9 - vN.x * 0.35) : 1.0;   // the warm rim sits on the upper-left limb
+          gl_FragColor = vec4(c * f * s * mask, f * mask); }`,
+    }));
+    const atmo = fresnel(R * 1.1, BLUE.clone(), 3.2, 1.6, THREE.BackSide, 0);
+    const halo = fresnel(R * 1.012, ACCENT.clone(), 5.0, 3.2, THREE.FrontSide, 1);
+    tilt.add(atmo, halo);
+    // dotted continents (cheap noise on a fibonacci sphere)
+    const N = innerWidth < 768 ? 6000 : 11000, land = [], sea = [];
+    for (let i = 0; i < N; i++) {
+      const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), th = i * Math.PI * (3 - Math.sqrt(5));
+      const x = Math.cos(th) * r, z = Math.sin(th) * r;
+      const n = Math.sin(x * 3.1 + 1.3) * Math.sin(y * 2.6 + 0.4) * Math.sin(z * 3.4 + 2.1) + 0.45 * Math.sin(x * 6.1 + y * 5.3 + 0.7) * Math.sin(z * 5.7 + 1.9) + 0.18 * Math.sin(x * 13.0 + z * 11.0);
+      (n > 0.1 && Math.abs(y) < 0.88 ? land : sea).push(x * R * 1.004, y * R * 1.004, z * R * 1.004);
+    }
+    const pts = (arr, color, size, op) => { const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3)); return new THREE.Points(geo, new THREE.PointsMaterial({ color, size, sizeAttenuation: true, transparent: true, opacity: op, depthWrite: false })); };
+    g.add(pts(land, '#b9cdf2', 0.05, 1), pts(sea, '#1b2942', 0.022, 0.7));
+    // routes from the Southeast Asian hubs, with pulses
+    const ll = (lat, lon) => { const p = THREE.MathUtils.degToRad(90 - lat), t = THREE.MathUtils.degToRad(lon + 180); return new THREE.Vector3(-R * Math.sin(p) * Math.cos(t), R * Math.cos(p), R * Math.sin(p) * Math.sin(t)); };
+    const P = { SGN: [10.8, 106.7], HPH: [20.9, 106.7], SIN: [1.3, 103.8], BKK: [13.7, 100.5], PKL: [3.0, 101.4], MNL: [14.6, 121.0], SHA: [31.2, 121.5], HKG: [22.3, 114.2], LAX: [33.7, -118.3], RTM: [51.9, 4.5], SYD: [-33.9, 151.2], DXB: [25.2, 55.3] };
+    const routes = [['SGN', 'SIN'], ['SGN', 'HKG'], ['SIN', 'PKL'], ['SIN', 'BKK'], ['HPH', 'SHA'], ['SGN', 'MNL'], ['SIN', 'SYD'], ['HKG', 'LAX'], ['SIN', 'DXB'], ['DXB', 'RTM'], ['SGN', 'HPH']];
+    const lineM = new THREE.MeshBasicMaterial({ color: ACCENT, transparent: true, opacity: 0.7, toneMapped: false });
+    const pulseM = new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffd2b8').multiplyScalar(2), toneMapped: false });
+    const pulseG = new THREE.SphereGeometry(0.022, 10, 8), pulses = [];
+    routes.forEach(([a, b], i) => {
+      const A = ll(...P[a]), B = ll(...P[b]), mid = A.clone().add(B).multiplyScalar(0.5);
+      mid.setLength(R * (1.04 + A.distanceTo(B) * 0.12));
+      const curve = new THREE.QuadraticBezierCurve3(A, mid, B);
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 48, 0.0045, 6, false), lineM));
+      const p = new THREE.Mesh(pulseG, pulseM); g.add(p); pulses.push({ p, curve, off: i * 0.29, sp: 0.09 + (i % 3) * 0.03 });
+    });
+    const portM = new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false });
+    for (const k in P) { const d = new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 6), portM); d.position.copy(ll(...P[k])); g.add(d); }
+    // faint stars
+    const st = []; for (let i = 0; i < 500; i++) { const v = new THREE.Vector3().randomDirection().multiplyScalar(30 + Math.random() * 20); st.push(v.x, v.y, v.z - 20); }
+    scene.add(pts(st, '#8fa6d6', 0.06, 0.5));
+    g.rotation.y = 2.88;                                // Southeast Asia faces the camera
+    tilt.rotation.x = 0.28;
+    return {
+      el: document.querySelector('[data-view="globe"]'), scene, camera, progress: () => stickyP(hero),
+      update(p, time, aspect) {
+        const portrait = aspect < 0.9;
+        g.rotation.y = 2.88 + (REDUCE ? 0 : time * 0.04) + p * 0.9;
+        // starts large and cut off by the right edge, then swings to the middle and grows as you scroll
+        const s = (portrait ? 0.55 : 0.82) * (1 + p * 1.1);
+        tilt.scale.setScalar(s);
+        tilt.position.set(lerp(portrait ? 0.9 : 4.1 * Math.min(1.25, aspect / 1.6), 0, smooth(0, 1, p)), lerp(portrait ? 1.7 : 0.1, -2.2, smooth(0, 1, p)), 0);
+        tilt.rotation.x = 0.28 + pointer.y * 0.05; tilt.rotation.z = -pointer.x * 0.03;
+        atmo.material.uniforms.s.value = 1.6 + p * 3;
+        for (const q of pulses) q.p.position.copy(q.curve.getPoint(((REDUCE ? 0.5 : time * q.sp) + q.off) % 1));
+      },
+    };
+  }
+
+  /* ── view 2: reach stacker lifting a container onto the stack ── */
+  function stackerView() {
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+    scene.add(new THREE.HemisphereLight('#ffffff', '#c9ced8', 1.4));
+    const sun = new THREE.DirectionalLight('#ffffff', 2.4); sun.position.set(6, 12, 8); sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -10, right: 10, top: 10, bottom: -6, near: 1, far: 40 }); scene.add(sun);
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: 0.14 }));
+    ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+    // yard lines
+    const lineM = new THREE.MeshBasicMaterial({ color: '#d9dde4' });
+    for (let i = -2; i <= 6; i++) { const l = new THREE.Mesh(new THREE.PlaneGeometry(0.06, 9), lineM); l.rotation.x = -Math.PI / 2; l.position.set(i * 1.4, 0.002, 0); scene.add(l); }
+
+    const H = 1.09, W = 1.02, L = 2.55;                   // a 20′ box at this scale
+    const body = mat('#2459ff'), dark = mat('#1a2236'), glass = mat('#0d1420', { metalness: 0.8, roughness: 0.12 }), orange = mat('#ff6a2b');
+    const machine = new THREE.Group(); scene.add(machine);
+    const chassis = box(3.4, 0.7, 1.7, body); chassis.position.set(0, 1.05, 0);
+    const weight = box(0.9, 1.15, 1.8, dark); weight.position.set(-1.65, 1.25, 0);
+    const cab = box(1.0, 1.1, 1.0, body); cab.position.set(0.25, 1.95, 0.42);
+    const win = box(0.92, 0.6, 1.03, glass); win.position.set(0.25, 2.12, 0.42);
+    machine.add(chassis, weight, cab, win);
+    for (const [x, z] of [[1.15, 0.95], [1.15, -0.95], [-1.15, 0.95], [-1.15, -0.95]]) { const w = wheel(0.55, 0.45); w.position.set(x, 0.55, z); machine.add(w); }
+    const pivot = new THREE.Vector3(-1.0, 1.9, -0.35);
+    const boom = new THREE.Group(); boom.position.copy(pivot); machine.add(boom);
+    const outer = box(3.6, 0.42, 0.42, body); outer.position.x = 1.8; boom.add(outer);
+    const inner = box(2.6, 0.32, 0.32, mat('#e9edf3')); boom.add(inner);
+    const ram = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 1, 12), mat('#c5cad3', { metalness: 0.9, roughness: 0.2 })); ram.castShadow = true; machine.add(ram);
+    const spreader = new THREE.Group(); machine.add(spreader);
+    const sFrame = box(0.5, 0.16, 2.7, orange); spreader.add(sFrame);
+    const sHead = box(0.4, 0.3, 0.4, orange); sHead.position.y = 0.2; spreader.add(sHead);
+    const load = container('#ff6a2b', L, H, W, 'z'); load.position.y = -0.12 - H / 2; spreader.add(load);
+
+    // kinematics: boom angle and telescope from the ground pick to the top of the stack
+    const a0 = -0.183, a1 = 0.28, e0 = 0, e1 = 1.6;
+    const tipAt = (a, ext) => { const d = 3.6 + ext + 0.2; return new THREE.Vector3(pivot.x + Math.cos(a) * d, pivot.y + Math.sin(a) * d, pivot.z); };
+    const endTip = tipAt(a1, e1);
+    const stack = new THREE.Group(); scene.add(stack);
+    const colors = ['#1f3b73', '#8a939e', '#1f6f73', '#c0392b', '#e9edf3', '#2459ff', '#5b6470'];
+    let ci = 0;
+    const put = (x, z, levels) => { for (let k = 0; k < levels; k++) { const c = container(colors[ci++ % colors.length], L, H, W, 'z'); c.position.set(x, H / 2 + k * H, z); stack.add(c); } };
+    put(endTip.x, endTip.z, 2); put(endTip.x + 1.12, endTip.z, 3); put(endTip.x + 2.24, endTip.z, 1); put(endTip.x, endTip.z - 2.8, 3); put(endTip.x + 1.12, endTip.z - 2.8, 2);
+
+    const target = new THREE.Vector3(2.4, 1.4, -0.4);
+    return {
+      el: document.querySelector('[data-view="stacker"]'), scene, camera, progress: () => stickyP(yard),
+      update(p, time, aspect) {
+        const e = smooth(0.08, 0.85, p);
+        const a = lerp(a0, a1, e), ext = lerp(e0, e1, e);
+        boom.rotation.z = a;
+        inner.position.x = 3.6 - 1.3 + ext + 0.2;           // inner boom (2.6 long) slides out; its tip is 3.8 + ext from the pivot
+        const tip = tipAt(a, ext);
+        spreader.position.copy(tip).add(new THREE.Vector3(0, -0.18, 0));
+        // hydraulic ram from the chassis to the middle of the outer boom
+        const from = new THREE.Vector3(0.1, 1.35, -0.35), to = new THREE.Vector3(pivot.x + Math.cos(a) * 1.9, pivot.y + Math.sin(a) * 1.9 - 0.15, -0.35);
+        ram.position.copy(from).add(to).multiplyScalar(0.5); ram.scale.y = from.distanceTo(to);
+        ram.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), to.clone().sub(from).normalize());
+        machine.position.y = REDUCE ? 0 : Math.sin(time * 6) * 0.004;
+        // camera orbits a little as the lift happens
+        const orbit = lerp(0.75, 0.35, p) + pointer.x * 0.05, dist = aspect < 0.9 ? 19 : 18;
+        camera.position.set(target.x + Math.sin(orbit) * dist, 3.4 + lerp(1.2, 0.2, p), target.z + Math.cos(orbit) * dist);
+        camera.lookAt(target);
+        camera.filmOffset = aspect < 0.9 ? 0 : -7;          // push the machine into the right side of a full-width view, clear of the copy
+      },
+    };
+  }
+
+  /* ── view 3: a truck driving across the dark band ── */
+  function truckView() {
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 100);
+    scene.add(new THREE.HemisphereLight('#9fb4ff', '#05070d', 0.9));
+    const key = new THREE.DirectionalLight('#ffffff', 2.2); key.position.set(4, 8, 10); scene.add(key);
+    const rim = new THREE.DirectionalLight(ACCENT, 2.5); rim.position.set(-6, 3, -6); scene.add(rim);
+    const asphalt = new THREE.Mesh(new THREE.PlaneGeometry(80, 6), new THREE.MeshStandardMaterial({ color: '#0c0f16', roughness: 0.9 }));
+    asphalt.rotation.x = -Math.PI / 2; scene.add(asphalt);
+    const dashes = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.2, 0.08), new THREE.MeshBasicMaterial({ color: '#3a414e' }), 34);
+    const o = new THREE.Object3D();
+    for (let k = 0; k < 34; k++) { o.position.set(-40 + k * 2.4, 0.002, 1.6); o.rotation.x = -Math.PI / 2; o.updateMatrix(); dashes.setMatrixAt(k, o.matrix); }
+    scene.add(dashes);
+    const truck = new THREE.Group(); scene.add(truck);
+    const white = mat('#e9edf3'), dark = mat('#1a1e26'), glass = mat('#0d1420', { metalness: 0.8, roughness: 0.1 }), chrome = mat('#c5cad3', { metalness: 1, roughness: 0.25 });
+    const cab = box(1.7, 1.9, 2.1, white); cab.position.set(3.6, 1.65, 0);
+    const nose = box(0.7, 0.9, 2.0, white); nose.position.set(4.75, 1.15, 0);
+    const shield = box(0.05, 0.75, 1.8, glass); shield.position.set(4.46, 2.15, 0);
+    const grille = box(0.04, 0.55, 1.2, chrome); grille.position.set(5.11, 1.15, 0);
+    const lights = new THREE.MeshBasicMaterial({ color: new THREE.Color('#fff4d6').multiplyScalar(3), toneMapped: false });
+    const hlA = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.16, 0.3), lights); hlA.position.set(5.13, 0.95, 0.75);
+    const hlB = hlA.clone(); hlB.position.z = -0.75;
+    const tail = new THREE.MeshBasicMaterial({ color: new THREE.Color('#ff2a1a').multiplyScalar(2.5), toneMapped: false });
+    const tlA = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.12, 0.25), tail); tlA.position.set(-3.36, 0.75, 0.8);
+    const tlB = tlA.clone(); tlB.position.z = -0.8;
+    const bed = box(6.9, 0.25, 1.9, dark); bed.position.set(-0.05, 0.85, 0);
+    const box40 = container('#2459ff', 6.6, 1.32, 1.3, 'x'); box40.position.set(-0.05, 1.64, 0);
+    const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.9, 16), chrome); tank.rotation.z = Math.PI / 2; tank.position.set(3.6, 0.65, 1.05);
+    const drop = (new URLSearchParams(location.search).get('drop') || '').split(',');   // debug: ?drop=lights,box,tank
+    truck.add(cab, nose, shield, grille, bed);
+    if (!drop.includes('lights')) truck.add(hlA, hlB, tlA, tlB);
+    if (!drop.includes('box')) truck.add(box40);
+    if (!drop.includes('tank')) truck.add(tank);
+    const wheels = [];
+    if (!drop.includes('wheels')) for (const x of [4.6, 3.0, 2.2, -1.9, -2.7]) for (const z of [0.85, -0.85]) { const w = wheel(0.48, 0.38); w.position.set(x, 0.48, z); truck.add(w); wheels.push(w); }
+    // headlight beams on the road
+    const beam = new THREE.Mesh(new THREE.PlaneGeometry(6, 2.2), new THREE.MeshBasicMaterial({ color: '#fff1cc', transparent: true, opacity: 0.08, depthWrite: false, blending: THREE.AdditiveBlending }));
+    beam.rotation.x = -Math.PI / 2; beam.position.set(8.2, 0.01, 0); if (!drop.includes('beam')) truck.add(beam);
+    let lastX = null;
+    return {
+      el: document.querySelector('[data-view="truck"]'), scene, camera, progress: () => passP(road),
+      update(p, time, aspect) {
+        const span = aspect < 0.9 ? 9 : 17;
+        const x = lerp(-span, span, p);
+        truck.position.x = x;
+        if (lastX !== null) { const d = x - lastX; wheels.forEach(w => { w.rotation.z -= d / 0.48; }); }
+        lastX = x;
+        truck.position.y = REDUCE ? 0 : Math.abs(Math.sin(time * 9)) * 0.01;
+        camera.position.set(pointer.x * 0.6, 3.2, aspect < 0.9 ? 30 : 19); camera.lookAt(0, 1.1, 0);
+      },
+    };
+  }
+
+  const only = new URLSearchParams(location.search).get('views');        // debug: ?views=globe,truck
+  const views = [['globe', globeView], ['stacker', stackerView], ['truck', truckView]]
+    .filter(([n]) => !only || only.split(',').includes(n)).map(([, make]) => make());
+  views.forEach(v => renderer.compileAsync?.(v.scene, v.camera));
+
+  function size() {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    renderer.setPixelRatio(LITE ? 1 : Math.min(devicePixelRatio || 1, w < 768 ? 1.5 : 2));
+    renderer.setSize(w, h, false);
+  }
+  new ResizeObserver(size).observe(canvas); size();
+
+  let raf = 0, running = false, last = performance.now(), time = 0;
+  function frame(now) {
+    raf = requestAnimationFrame(frame);
+    const dt = clamp((now - last) / 1000, 0, 0.05); last = now; time += dt;
+    const k = 1 - Math.exp(-dt * 3); pointer.x += (pointer.tx - pointer.x) * k; pointer.y += (pointer.ty - pointer.y) * k;
+    domFrame();
+    const H = canvas.clientHeight;
+    renderer.setScissorTest(false); renderer.clear(); renderer.setScissorTest(true);
+    for (const v of views) {
+      const r = v.el.getBoundingClientRect();
+      // skip views that are off screen or only a sliver: a full shadow pass for 20 visible pixels is wasted GPU time
+      if (Math.min(r.bottom, H) - Math.max(r.top, 0) < 48 || r.width < 2) continue;
+      const x = r.left, y = H - r.bottom, w = r.width, h = r.height;
+      try {
+        renderer.setViewport(x, y, w, h); renderer.setScissor(x, y, w, h);
+        v.camera.aspect = w / h; v.camera.updateProjectionMatrix();
+        v.update(v.progress(), time, w / h);
+        renderer.render(v.scene, v.camera);
+      } catch (err) {                                   // one broken view must not take the others down
+        if (!v.failed) { v.failed = true; console.error('view failed', v.el.dataset.view, err); }
+      }
+    }
+  }
+  function play() { if (running || document.hidden) return; running = true; last = performance.now(); raf = requestAnimationFrame(frame); }
+  function pause() { running = false; cancelAnimationFrame(raf); }
+  document.addEventListener('visibilitychange', () => (document.hidden ? pause() : play()));
+  // a lost context usually comes back (GPU reset, too many contexts): wait for it before falling back
+  let lostTimer = 0;
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); pause(); lostTimer = setTimeout(window.__fallback, 2000); });
+  canvas.addEventListener('webglcontextrestored', () => { clearTimeout(lostTimer); root.classList.remove('no-webgl'); play(); });
+  play();
+}
+</script>
+</body>
+</html>

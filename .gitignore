@@ -39,3 +39,13 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# generated UI zips
+/public/downloads/
+/public/covers/
+/public/landing-pages/
+
+# untouched Gemini outputs (web-3d-scroll skill)
+.gemini-raw/
+
+.vercel

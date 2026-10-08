@@ -1,0 +1,9 @@
+/* EcoCycle design tokens. Mapped to Tailwind colors (bg-brand, text-muted, ...) in globals.css */
+.theme-ecocycle {
+  --brand: #2e7d32;
+  --brand-dark: #1b5e20;
+  --brand-soft: #e8f5e9;
+  --ink: #1f2a24;
+  --muted: #7a857f;
+  --line: #e8ece9;
+}

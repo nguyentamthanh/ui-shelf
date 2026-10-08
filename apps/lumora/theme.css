@@ -1,0 +1,10 @@
+/* Lumora — the page brings its own fonts and colours (see public/landing-pages/lumora.html).
+   These tokens only theme the React shell around it. */
+.theme-lumora {
+  --brand: #b15f2c;
+  --brand-dark: #97501f;
+  --brand-soft: #f1f0ee;
+  --ink: #0a0a0a;
+  --muted: #8d8d8d;
+  --line: #e6e5e2;
+}

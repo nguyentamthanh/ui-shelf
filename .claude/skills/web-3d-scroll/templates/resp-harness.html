@@ -1,0 +1,115 @@
+<!doctype html>
+<!--
+  Responsive harness: renders one page in iframes at real device sizes and reports layout problems.
+  Usage: copy to public/_resp.html, open /_resp.html?src=/landing-pages/<slug>.html
+         optional &y=1.5 scrolls every frame to 1.5 × its viewport height before measuring
+         optional &sizes=375x812,1440x900 overrides the size list
+  Results: shown on the page and in window.__resp (read it with javascript_tool). Delete the copy afterwards.
+  Same-origin only (the iframes must be readable).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Responsive harness</title>
+<style>
+  body { margin: 0; padding: 16px; font: 13px/1.4 system-ui, sans-serif; background: #111; color: #eee; }
+  h1 { font-size: 15px; margin: 0 0 12px; }
+  .grid { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .cell { background: #1c1c1c; border: 1px solid #333; border-radius: 8px; padding: 8px; }
+  .cell h2 { font-size: 12px; margin: 0 0 6px; font-weight: 600; }
+  .box { overflow: hidden; position: relative; }
+  .box iframe { border: 0; transform-origin: 0 0; position: absolute; top: 0; left: 0; background: #fff; }
+  .ok { color: #7ddc7d; } .bad { color: #ff7a6b; }
+  .cell ul { margin: 6px 0 0; padding-left: 16px; max-width: 320px; font-size: 11px; color: #ccc; }
+</style>
+</head>
+<body>
+<h1 id="title">Responsive harness</h1>
+<div class="grid" id="grid"></div>
+<script>
+const q = new URLSearchParams(location.search);
+const src = q.get('src');
+const y = parseFloat(q.get('y') || '0');
+const SIZES = (q.get('sizes') || '375x812,390x844,430x932,844x390,768x1024,1024x768,1440x900,1920x1080')
+  .split(',').map(s => s.split('x').map(Number));
+const SCALE_W = 300;
+window.__resp = {};
+document.getElementById('title').textContent = `Responsive harness — ${src || '(add ?src=…)'}${y ? ` @ y=${y}vh` : ''}`;
+
+const label = el => {
+  let s = el.tagName.toLowerCase();
+  if (el.id) s += '#' + el.id;
+  else if (el.classList.length) s += '.' + [...el.classList].slice(0, 2).join('.');
+  return s;
+};
+const visible = (win, el) => {
+  const cs = win.getComputedStyle(el);
+  return cs.display !== 'none' && cs.visibility !== 'hidden' && parseFloat(cs.opacity) > 0.05;
+};
+
+function measure(win, w, h) {
+  const doc = win.document;
+  const out = { overflowX: doc.documentElement.scrollWidth - doc.documentElement.clientWidth, wide: [], overlaps: [] };
+  // elements that stick out past the right edge (ignores anything inside a clipping ancestor)
+  for (const el of doc.body.querySelectorAll('*')) {
+    const r = el.getBoundingClientRect();
+    if (r.width && r.right > w + 1 && visible(win, el)) {
+      let clipped = false;
+      for (let p = el.parentElement; p && p !== doc.body; p = p.parentElement) {
+        const o = win.getComputedStyle(p).overflowX;
+        if (o !== 'visible') { clipped = true; break; }
+      }
+      if (!clipped) out.wide.push(`${label(el)} → ${Math.round(r.right - w)}px`);
+    }
+  }
+  // text blocks that overlap each other inside the current viewport
+  const texts = [...doc.body.querySelectorAll('h1,h2,h3,h4,p,a,button,li,label,input')]
+    .filter(el => visible(win, el) && (el.textContent.trim() || el.tagName === 'INPUT'))
+    .map(el => [el, el.getBoundingClientRect()])
+    .filter(([, r]) => r.width > 2 && r.height > 2 && r.bottom > 0 && r.top < h);
+  for (let i = 0; i < texts.length; i++) for (let j = i + 1; j < texts.length; j++) {
+    const [a, ra] = texts[i], [b, rb] = texts[j];
+    if (a.contains(b) || b.contains(a)) continue;
+    const ix = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left);
+    const iy = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
+    if (ix > 4 && iy > 4) out.overlaps.push(`${label(a)} × ${label(b)}`);
+  }
+  out.wide = out.wide.slice(0, 6);
+  out.overlaps = out.overlaps.slice(0, 6);
+  return out;
+}
+
+if (src) for (const [w, h] of SIZES) {
+  const k = SCALE_W / w;
+  const cell = document.createElement('div');
+  cell.className = 'cell';
+  cell.innerHTML = `<h2>${w}×${h} <span class="st">loading…</span></h2><div class="box" style="width:${w * k}px;height:${h * k}px"></div><ul></ul>`;
+  const frame = document.createElement('iframe');
+  frame.width = w; frame.height = h;
+  frame.style.transform = `scale(${k})`;
+  frame.src = src;
+  cell.querySelector('.box').appendChild(frame);
+  document.getElementById('grid').appendChild(cell);
+  frame.addEventListener('load', () => setTimeout(() => {
+    try {
+      const win = frame.contentWindow;
+      if (y) win.scrollTo(0, win.innerHeight * y);
+      setTimeout(() => {
+        const r = measure(win, w, h);
+        window.__resp[`${w}x${h}`] = r;
+        const bad = r.overflowX > 0 || r.wide.length || r.overlaps.length;
+        const st = cell.querySelector('.st');
+        st.className = 'st ' + (bad ? 'bad' : 'ok');
+        st.textContent = bad ? `overflow ${r.overflowX}px · ${r.wide.length} wide · ${r.overlaps.length} overlaps` : 'ok';
+        cell.querySelector('ul').innerHTML = [...r.wide.map(s => 'wide: ' + s), ...r.overlaps.map(s => 'overlap: ' + s)]
+          .map(s => `<li>${s.replace(/</g, '&lt;')}</li>`).join('');
+      }, 900);
+    } catch (e) {
+      cell.querySelector('.st').textContent = 'cannot read frame: ' + e.message;
+    }
+  }, 2500));
+}
+</script>
+</body>
+</html>

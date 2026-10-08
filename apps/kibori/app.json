@@ -1,0 +1,19 @@
+{
+  "slug": "kibori",
+  "name": "Kibori",
+  "tagline": "Cinematic 3D woodshop landing page",
+  "description": "A responsive landing page for a Kyoto woodshop: eight interactive Three.js crafts, glowing fire transitions, Japanese typography, a workshop index and a commission finale.",
+  "platform": "Web",
+  "tags": ["Web", "Landing page", "Three.js", "Responsive", "Japanese"],
+  "colors": [
+    { "name": "Charred wood", "hex": "#0A0806" },
+    { "name": "Ember", "hex": "#E8692E" },
+    { "name": "Hinoki", "hex": "#D9B98C" },
+    { "name": "Washi", "hex": "#F2EBDD" }
+  ],
+  "credit": { "label": "ThreeUI by Meng To", "href": "https://threeui.com/landing-pages/kibori", "license": "MIT" },
+  "frame": "components/WebFrame.tsx",
+  "screens": [
+    { "path": "", "title": "Kibori landing page", "file": "screens/Landing.tsx", "description": "Woodshop experience with 8 interactive 3D crafts, fire transitions and a commission finale" }
+  ]
+}

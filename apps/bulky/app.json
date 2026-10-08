@@ -1,0 +1,32 @@
+{
+  "slug": "bulky",
+  "name": "Bulky AI",
+  "tagline": "AI calorie tracker for gaining weight",
+  "description": "A minimal black-and-white fitness app for skinny people who want to gain weight and build muscle: calculate your calorie target, scan meals with AI, log high-calorie foods, track weight and streaks, and stay on track with smart reminders.",
+  "platform": "Mobile",
+  "tags": ["Mobile", "Fitness", "Health", "AI", "Minimal"],
+  "colors": [
+    { "name": "Black", "hex": "#111111" },
+    { "name": "Peach", "hex": "#FF9F5A" },
+    { "name": "Charcoal", "hex": "#2A2A2A" },
+    { "name": "Light gray", "hex": "#F4F4F4" },
+    { "name": "White", "hex": "#FFFFFF" },
+    { "name": "Muted", "hex": "#8E8E99" }
+  ],
+  "frame": "components/PhoneFrame.tsx",
+  "previewPath": "home",
+  "screens": [
+    { "path": "", "title": "Splash", "file": "screens/Splash.tsx", "description": "Black B mark on white, auto-advances" },
+    { "path": "welcome", "title": "Welcome", "file": "screens/Welcome.tsx", "description": "Finally, an AI coach built for gaining weight, with a smiling-man photo" },
+    { "path": "signin", "title": "Sign In", "file": "screens/SignIn.tsx", "description": "Email + password, forgot password, Google / Apple" },
+    { "path": "signup", "title": "Sign Up", "file": "screens/SignUp.tsx", "description": "Name, email, password, Google / Apple" },
+    { "path": "onboarding", "title": "Onboarding", "file": "screens/Onboarding.tsx", "description": "Gender, height, weight, goal, activity, experience, goal type, calculated calorie target" },
+    { "path": "paywall", "title": "Free Trial Paywall", "file": "screens/Paywall.tsx", "description": "3-day free trial, feature list, monthly / yearly plans" },
+    { "path": "home", "title": "Home Dashboard", "file": "screens/Home.tsx", "description": "Calorie ring, protein, streak, AI scan, XP level, meals, daily tasks" },
+    { "path": "camera", "title": "AI Meal Camera", "file": "screens/Camera.tsx", "description": "Viewfinder, analyzing state, result sheet with macros and portion control" },
+    { "path": "foods", "title": "Foods", "file": "screens/Foods.tsx", "description": "Breakfast / lunch / dinner / snacks / shakes with calorie and protein labels" },
+    { "path": "progress", "title": "Progress", "file": "screens/Progress.tsx", "description": "Weight chart, streak calendar, consistency chart, weekly summary, transformation" },
+    { "path": "profile", "title": "Profile", "file": "screens/Profile.tsx", "description": "Subscription, editable goals, reminders, notification preferences, log out" },
+    { "path": "notifications", "title": "Push Notifications", "file": "screens/Notifications.tsx", "description": "Lock-screen concepts of Bulky's reminder notifications" }
+  ]
+}

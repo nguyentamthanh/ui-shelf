@@ -1,0 +1,10 @@
+/* Gravity — the 3D page brings its own fonts and colours (see public/landing-pages/gravity.html).
+   These tokens only theme the React shell around it. */
+.theme-gravity {
+  --brand: #0E2AC5;
+  --brand-dark: #0E2AC5;
+  --brand-soft: #F7FAFC;
+  --ink: #f1ece2;
+  --muted: #9d9486;
+  --line: rgba(241, 236, 226, 0.14);
+}

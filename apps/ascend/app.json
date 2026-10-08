@@ -1,0 +1,20 @@
+{
+  "slug": "ascend",
+  "name": "Ascend",
+  "tagline": "SaaS landing page floating over a real-time 3D planet",
+  "description": "A deep-space landing page for a fictional revenue-operations platform. Glassmorphism sections scroll over a fixed WebGL Earth with a day/night city-lights shader, ocean glint, three drifting cloud shells, an atmosphere halo, twinkling stars and golden radar pings on land. The globe rises from below the hero, then zooms out and swings left and right as you scroll, with a staggered reveal, Lenis smooth scrolling, a live pipeline dashboard and stats.",
+  "platform": "Web",
+  "tags": ["Web", "Landing page", "SaaS", "Three.js", "Glassmorphism", "Responsive"],
+  "colors": [
+    { "name": "Deep space", "hex": "#04060F" },
+    { "name": "Mint", "hex": "#5DF0A8" },
+    { "name": "Mint deep", "hex": "#2FD38A" },
+    { "name": "Halo blue", "hex": "#3A6CFF" },
+    { "name": "Marker gold", "hex": "#FFD27A" },
+    { "name": "Ink", "hex": "#F3F6FF" }
+  ],
+  "frame": "components/WebFrame.tsx",
+  "screens": [
+    { "path": "", "title": "Ascend landing page", "file": "screens/Landing.tsx", "description": "Hero over a rising globe, feature cards, pipeline dashboard and stats, CTA and footer" }
+  ]
+}

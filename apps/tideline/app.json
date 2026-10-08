@@ -1,0 +1,18 @@
+{
+  "slug": "tideline",
+  "name": "Tideline",
+  "tagline": "High-end 3D scroll website for a freight forwarder",
+  "description": "A dark-to-light scroll story for a fictional Southeast Asian freight company: a giant dotted globe hero with a blue atmosphere and orange rim, a scroll-scrubbed 3D reach stacker stacking containers, a truck driving across a dark band, a live shipment timeline, a full-bleed aerial ship and a quote form. One WebGL canvas renders every 3D view with scissored viewports.",
+  "platform": "Web",
+  "tags": ["Web", "Landing page", "Three.js", "Logistics", "Responsive"],
+  "colors": [
+    { "name": "Night", "hex": "#05070D" },
+    { "name": "Paper", "hex": "#F3F4F6" },
+    { "name": "Electric blue", "hex": "#2459FF" },
+    { "name": "Signal orange", "hex": "#FF6A2B" }
+  ],
+  "frame": "components/WebFrame.tsx",
+  "screens": [
+    { "path": "", "title": "Tideline landing page", "file": "screens/Landing.tsx", "description": "Globe hero, yard and road 3D scenes, tracking timeline, ocean, testimonial and quote form" }
+  ]
+}

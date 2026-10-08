@@ -1,0 +1,18 @@
+{
+  "slug": "soda",
+  "name": "Soda",
+  "tagline": "No-scroll 3D product hero for a diet soda",
+  "description": "A full-viewport hero for a fictional diet soda: a 3D can (model-viewer) that tilts toward the cursor, cherry and leaf models drifting with parallax and pushed away by the pointer, rising bubbles, a glass nav and a two-flavour carousel. Switching flavour morphs the background, spins the can 720° with motion blur while swapping its texture, and implodes the berries before they burst back as blueberries.",
+  "platform": "Web",
+  "tags": ["Web", "Landing page", "3D", "Product", "GSAP", "model-viewer"],
+  "colors": [
+    { "name": "Teal", "hex": "#0B8A78" },
+    { "name": "Deep green", "hex": "#044E3B" },
+    { "name": "Lime blue", "hex": "#0B4F8A" },
+    { "name": "Pink accent", "hex": "#FBCFE8" }
+  ],
+  "frame": "components/WebFrame.tsx",
+  "screens": [
+    { "path": "", "title": "Soda hero", "file": "screens/Landing.tsx", "description": "3D can that follows the cursor, repelling berries, bubbles and a flavour switch with a choreographed transition" }
+  ]
+}

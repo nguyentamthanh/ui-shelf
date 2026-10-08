@@ -1,0 +1,10 @@
+/* Crisp & Co. — the 3D page brings its own fonts and colours (see public/landing-pages/crisp.html).
+   These tokens only theme the React shell around it. */
+.theme-crisp {
+  --brand: #FFC43D;
+  --brand-dark: #FFC43D;
+  --brand-soft: #120D0A;
+  --ink: #f1ece2;
+  --muted: #9d9486;
+  --line: rgba(241, 236, 226, 0.14);
+}

@@ -1,0 +1,24 @@
+/* Bulky AI design tokens (light, black & white). Mapped to Tailwind colors (bg-brand, text-muted, ...) in globals.css */
+.theme-bulky {
+  --brand: #111111;
+  --brand-dark: #000000;
+  --brand-soft: #f4f4f4;
+  --ink: #111111;
+  --muted: #8a8a8a;
+  --line: #ececec;
+}
+
+@keyframes bulky-scan {
+  0% {
+    top: 8%;
+  }
+  50% {
+    top: 88%;
+  }
+  100% {
+    top: 8%;
+  }
+}
+.theme-bulky .scan-line {
+  animation: bulky-scan 2.4s ease-in-out infinite;
+}

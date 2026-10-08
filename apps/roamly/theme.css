@@ -1,0 +1,9 @@
+/* Roamly design tokens. Mapped to Tailwind colors (bg-brand, text-muted, ...) in globals.css */
+.theme-roamly {
+  --brand: #3a86ff;
+  --brand-dark: #1f6fe5;
+  --brand-soft: #eaf2ff;
+  --ink: #1f1f1f;
+  --muted: #8a8a8a;
+  --line: #efefec;
+}

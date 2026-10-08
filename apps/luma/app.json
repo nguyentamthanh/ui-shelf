@@ -1,0 +1,37 @@
+{
+  "slug": "luma",
+  "name": "Luma",
+  "tagline": "Dating app for genuine connections",
+  "description": "A premium, romantic dating app: swipe through curated profiles, see compatibility, match, chat with voice notes and date prompts, manage safety and privacy, and upgrade to Premium. Photo-led, light-mode-first with a soft rose-to-lavender gradient.",
+  "platform": "Mobile",
+  "tags": ["Mobile", "Dating", "Social", "Lifestyle", "Chat"],
+  "colors": [
+    { "name": "Rose", "hex": "#FF5F7E" },
+    { "name": "Lavender", "hex": "#8E7CFF" },
+    { "name": "Verified green", "hex": "#22A861" },
+    { "name": "Charcoal", "hex": "#1F1F1F" },
+    { "name": "Gray", "hex": "#8A8A8A" },
+    { "name": "Warm white", "hex": "#FBF7F4" }
+  ],
+  "frame": "components/PhoneFrame.tsx",
+  "previewPath": "discover",
+  "screens": [
+    { "path": "", "title": "Splash", "file": "screens/Splash.tsx", "description": "Logo on a soft rose-lavender gradient, auto-advances" },
+    { "path": "welcome", "title": "Welcome", "file": "screens/Welcome.tsx", "description": "Full-bleed photo, \"Find something real\", Email / Google / Apple" },
+    { "path": "signin", "title": "Sign In", "file": "screens/SignIn.tsx", "description": "Email + password, forgot password, social login" },
+    { "path": "signup", "title": "Sign Up", "file": "screens/SignUp.tsx", "description": "Name, email, password, social sign-up" },
+    { "path": "setup", "title": "Profile Setup", "file": "screens/Setup.tsx", "description": "4 steps: photos, basics & intention, interests, personality prompt" },
+    { "path": "preferences", "title": "Match Preferences", "file": "screens/Preferences.tsx", "description": "Age range, distance, gender, goals, lifestyle, interests" },
+    { "path": "discover", "title": "Discover", "file": "screens/Discover.tsx", "description": "Swipeable card stack, pass / like / super-like / message, match modal" },
+    { "path": "person", "title": "Profile Detail", "file": "screens/PersonDetail.tsx", "description": "Photo carousel, compatibility card, prompts, interests, like & message" },
+    { "path": "matches", "title": "Matches", "file": "screens/Matches.tsx", "description": "New matches, daily pick, conversations, search, empty state" },
+    { "path": "chat", "title": "Chat", "file": "screens/Chat.tsx", "description": "Bubbles, voice notes, photos, reactions, typing, date-prompt chips" },
+    { "path": "prompts", "title": "Date Prompts", "file": "screens/Prompts.tsx", "description": "Categorised icebreaker cards on a gradient, send to chat" },
+    { "path": "likes", "title": "Likes You", "file": "screens/Likes.tsx", "description": "Blurred locked grid vs unlocked Premium grid, filters, upgrade card" },
+    { "path": "safety", "title": "Safety & Trust", "file": "screens/Safety.tsx", "description": "Verification flow, privacy toggles, block & report, safety tips" },
+    { "path": "notifications", "title": "Notifications", "file": "screens/Notifications.tsx", "description": "Grouped activity feed with unread states" },
+    { "path": "edit", "title": "Edit Profile", "file": "screens/EditProfile.tsx", "description": "Photo reordering, bio, prompt, interests, goal, basics" },
+    { "path": "account", "title": "Profile / Account", "file": "screens/Account.tsx", "description": "Avatar, completion meter, menu, log out" },
+    { "path": "premium", "title": "Premium", "file": "screens/Premium.tsx", "description": "Gradient hero, feature cards, monthly / yearly plans, upgrade" }
+  ]
+}

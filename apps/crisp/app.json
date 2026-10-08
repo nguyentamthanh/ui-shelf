@@ -1,0 +1,18 @@
+{
+  "slug": "crisp",
+  "name": "Crisp & Co.",
+  "tagline": "Image-led 3D scroll site for a burger, fried chicken & salad brand",
+  "description": "A photo-led scroll landing page for a fast-casual restaurant: full-bleed Gemini food photography with Ken Burns and parallax, procedural 3D particles (sesame, crumbs, leaves, bubbles, ice), floating photo cards, four chapter transitions (zoom punch, honey melt, ripple, iris), a photo marquee and a filterable menu with a UI-only cart.",
+  "platform": "Web",
+  "tags": ["Web", "Landing page", "Food", "Restaurant", "Three.js", "Responsive"],
+  "colors": [
+    { "name": "Charcoal", "hex": "#120D0A" },
+    { "name": "Mustard", "hex": "#FFC43D" },
+    { "name": "Tomato", "hex": "#E63B2E" },
+    { "name": "Cream", "hex": "#FFF4E2" }
+  ],
+  "frame": "components/WebFrame.tsx",
+  "screens": [
+    { "path": "", "title": "Crisp & Co. landing page", "file": "screens/Landing.tsx", "description": "Burgers, fried chicken, salads and sides as photo chapters with zoom, melt, ripple and iris transitions, then the menu and cart" }
+  ]
+}

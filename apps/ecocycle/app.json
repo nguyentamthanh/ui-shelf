@@ -1,0 +1,27 @@
+{
+  "slug": "ecocycle",
+  "name": "EcoCycle",
+  "tagline": "Waste management & recycling app",
+  "description": "A mobile app for sorting household waste, scheduling pickups, tracking the collection truck live and finding nearby drop-off points. Includes a reward points system to encourage recycling.",
+  "platform": "Mobile",
+  "tags": ["Mobile", "Sustainability", "Logistics", "Maps", "Booking"],
+  "colors": [
+    { "name": "Brand", "hex": "#2E7D32" },
+    { "name": "Brand dark", "hex": "#1B5E20" },
+    { "name": "Brand soft", "hex": "#E8F5E9" },
+    { "name": "Ink", "hex": "#1F2A24" },
+    { "name": "Muted", "hex": "#7A857F" },
+    { "name": "Line", "hex": "#E8ECE9" }
+  ],
+  "frame": "components/PhoneFrame.tsx",
+  "screens": [
+    { "path": "", "title": "Welcome", "file": "screens/Welcome.tsx", "description": "Onboarding with logo, headline, illustration and Get Started" },
+    { "path": "home", "title": "Home", "file": "screens/Home.tsx", "description": "Monthly stats, quick actions, waste categories, next collection" },
+    { "path": "schedule", "title": "Schedule Pickup", "file": "screens/Schedule.tsx", "description": "Week date picker, time slots, address, notes, confirmation modal" },
+    { "path": "categories", "title": "Waste Categories", "file": "screens/Categories.tsx", "description": "Category list with a sorting-guide bottom sheet" },
+    { "path": "track", "title": "Track Pickup", "file": "screens/Track.tsx", "description": "Live map with animated truck, driver card, progress stepper" },
+    { "path": "history", "title": "History", "file": "screens/History.tsx", "description": "Collection records with All / Pickup / Drop Off tabs" },
+    { "path": "map", "title": "Drop-off Locations", "file": "screens/Map.tsx", "description": "Searchable map with filter chips and selectable pins" },
+    { "path": "profile", "title": "Profile", "file": "screens/Profile.tsx", "description": "User info, green points, settings menu, log out" }
+  ]
+}
