@@ -8,8 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "import:clones": "node scripts/clone-sites/import.mjs",
-    "predev": "node scripts/clone-sites/import.mjs --if-missing && node scripts/build-downloads.mjs",
-    "prebuild": "node scripts/clone-sites/import.mjs --if-missing && node scripts/build-downloads.mjs"
+    "predev": "node scripts/clone-sites/import.mjs --if-missing && node scripts/clone-sites/prepare-preview.mjs && node scripts/build-downloads.mjs",
+    "prebuild": "node scripts/clone-sites/import.mjs --if-missing && node scripts/clone-sites/prepare-preview.mjs && node scripts/build-downloads.mjs"
   },
   "dependencies": {
     "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
