@@ -24,7 +24,12 @@ const nextConfig: NextConfig = {
     routes.fallback = routes.fallback.map(route => ({
       ...route, source: "/:asset(.+\\.(?:png|webp|avif|jpe?g|gif|ico|mp4|webm|woff2?|ktx2))",
     }));
-    return routes;
+    const variants = [
+      { source: "/immersive-g/webgl/home/reliefs_low_compressed.glb", destination: "/clone-sites/immersive-g/webgl/home/reliefs_high_compressed.glb" },
+      { source: "/immersive-g/webgl/about/model/bg_ultralow_draco.glb", destination: "/clone-sites/immersive-g/webgl/about/model/bg_low_draco.glb" },
+      { source: "/immersive-g/webgl/about/model/textures/ktx2/ultralow/:file", destination: "/clone-sites/immersive-g/webgl/about/model/textures/ktx2/low/:file" },
+    ];
+    return { ...routes, beforeFiles: [...variants, ...routes.beforeFiles] };
   },
   headers() {
     return [
