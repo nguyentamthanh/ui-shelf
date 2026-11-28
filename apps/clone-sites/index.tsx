@@ -6,7 +6,7 @@ import catalog from "./catalog.json";
 import ClonePreview from "./ClonePreview";
 
 export const cloneApps: AppUI[] = catalog.flatMap(([slug, name, tagline, category]) => {
-  if (!existsSync(path.join(process.cwd(), "public", "downloads", slug + ".zip")) ||
+  if ((!process.env.VERCEL && !existsSync(path.join(process.cwd(), "public", "downloads", slug + ".zip"))) ||
       !existsSync(path.join(process.cwd(), "public", "clone-sites", slug, "index.html"))) return [];
   const entry = { path: "", title: name, file: "public/clone-sites/" + slug + "/index.html", description: tagline };
   return [{

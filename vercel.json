@@ -1,0 +1,1 @@
+{"buildCommand":"python3 scripts/clone-sites/restore.py && node scripts/build-downloads.mjs && npx next build"}

@@ -2,12 +2,22 @@ import type { NextConfig } from "next";
 import { cloneRouting } from "./scripts/clone-sites/routing.mjs";
 import catalog from "./apps/clone-sites/catalog.json";
 
+import archives from "./apps/clone-sites/drive.json";
 const clonePaths = ["/:site(" + catalog.map(([slug]) => slug).join("|") + ")/:path*", "/clone-sites/:path*"];
-const previewHost = process.env.NEXT_PUBLIC_CLONE_PREVIEW_ORIGIN
-  ? new URL(process.env.NEXT_PUBLIC_CLONE_PREVIEW_ORIGIN).hostname
-  : "preview.localhost";
+const previewOrigin = process.env.NEXT_PUBLIC_CLONE_PREVIEW_ORIGIN ||
+  (process.env.VERCEL ? "https://ui-shelf-demo-preview.vercel.app" : "");
+const previewHost = previewOrigin ? new URL(previewOrigin).hostname : "preview.localhost";
 
 const nextConfig: NextConfig = {
+  env: { NEXT_PUBLIC_CLONE_PREVIEW_ORIGIN: previewOrigin },
+  async redirects() {
+    if (!process.env.VERCEL) return [];
+    return Object.entries(archives).map(([slug, { id }]) => ({
+      source: "/downloads/" + slug + ".zip",
+      destination: "https://drive.usercontent.google.com/download?id=" + id + "&export=download&confirm=t",
+      permanent: false,
+    }));
+  },
   async rewrites() {
     const routes = cloneRouting(catalog.map(([slug]) => slug));
     // Root-relative media URLs also occur inside the captured client bundles.
