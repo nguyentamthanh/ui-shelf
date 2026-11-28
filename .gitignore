@@ -50,3 +50,5 @@ next-env.d.ts
 
 .vercel
 .env*
+/public/clone-sites/
+/public/clone-covers/

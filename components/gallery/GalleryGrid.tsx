@@ -6,45 +6,10 @@ import { Plus, Search } from "lucide-react";
 import type { AppMeta } from "@/apps/types";
 
 /** Card data: app meta plus the cover image URL when apps/<slug>/cover.* exists */
-export type CardApp = AppMeta & { cover?: string };
-
-function Thumbnail({ slug, accent, cover, previewPath }: { slug: string; accent: string; cover?: string; previewPath?: string }) {
-  const scale = 0.48;
-  if (cover) {
-    return (
-      <div className="relative h-[300px] overflow-hidden" style={{ backgroundColor: `${accent}12` }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={cover}
-          alt={`${slug} UI design`}
-          loading="lazy"
-          className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-[1.04]"
-        />
-      </div>
-    );
-  }
-  return (
-    <div
-      className="relative flex h-[300px] items-end justify-center overflow-hidden"
-      style={{ background: `linear-gradient(160deg, ${accent}22, ${accent}0a 60%, transparent)` }}
-    >
-      <div
-        className="relative translate-y-10 overflow-hidden rounded-[30px] border-[6px] border-zinc-900 bg-white shadow-xl transition duration-300 group-hover:translate-y-6"
-        style={{ width: 390 * scale + 12, height: 844 * scale + 12 }}
-      >
-        <iframe
-          src={previewPath ? `/demo/${slug}/${previewPath}` : `/demo/${slug}`}
-          title={`${slug} preview`}
-          loading="lazy"
-          tabIndex={-1}
-          aria-hidden
-          className="pointer-events-none origin-top-left"
-          style={{ width: 390, height: 844, transform: `scale(${scale})` }}
-        />
-      </div>
-    </div>
-  );
-}
+export type CardApp = Pick<AppMeta, "slug" | "name" | "tagline" | "description" | "platform" | "tags"> & {
+  screenCount: number;
+  cover?: string;
+};
 
 export default function GalleryGrid({ apps, tags }: { apps: CardApp[]; tags: string[] }) {
   const [query, setQuery] = useState("");
@@ -89,13 +54,19 @@ export default function GalleryGrid({ apps, tags }: { apps: CardApp[]; tags: str
           <Link
             key={a.slug}
             href={`/ui/${a.slug}`}
+            prefetch={false}
             className="group overflow-hidden rounded-3xl border border-line bg-white transition hover:-translate-y-0.5 hover:shadow-xl hover:shadow-zinc-900/5"
           >
-            <Thumbnail slug={a.slug} accent={a.colors[0]?.hex ?? "#71717a"} cover={a.cover} previewPath={a.previewPath} />
+            <div className="h-[300px] overflow-hidden bg-zinc-100">
+              {a.cover && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={a.cover} alt={a.name + " preview"} loading="lazy" decoding="async" className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-[1.04]" />
+              )}
+            </div>
             <div className="border-t border-line p-5">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-[16px] font-bold">{a.name}</h3>
-                <span className="text-[12px] text-muted">{a.screens.length} screens</span>
+                <span className="text-[12px] text-muted">{a.screenCount} screens</span>
               </div>
               <p className="mt-0.5 text-[13px] text-muted">{a.tagline}</p>
               <div className="mt-3 flex flex-wrap gap-1.5">

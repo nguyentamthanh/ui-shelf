@@ -43,7 +43,10 @@ export default function GalleryPage() {
 
         <section id="browse">
           <h2 className="mb-5 text-[22px] font-bold">Browse UIs</h2>
-          <GalleryGrid apps={apps.map((a) => ({ ...a.meta, cover: coverUrl(a.meta.slug) }))} tags={allTags} />
+          <GalleryGrid apps={apps.map(({ meta }) => ({
+            slug: meta.slug, name: meta.name, tagline: meta.tagline, description: meta.description,
+            platform: meta.platform, tags: meta.tags, screenCount: meta.screens.length, cover: coverUrl(meta.slug),
+          }))} tags={allTags} />
         </section>
       </main>
     </div>

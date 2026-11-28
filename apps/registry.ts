@@ -1,4 +1,5 @@
 import type { AppUI } from "./types";
+import { cloneApps } from "./clone-sites";
 import ecocycle from "./ecocycle";
 import roamly from "./roamly";
 import plately from "./plately";
@@ -18,7 +19,7 @@ import lumora from "./lumora";
 import kimi from "./kimi";
 
 /** Every UI in the gallery. To add one: create apps/<slug>/ and add it here. */
-export const apps: AppUI[] = [kimi, lumora, baseline, ascend, gravity, soda, tideline, crisp, halyard, kibori, kage, dentacare, bulky, luma, plately, roamly, ecocycle];
+export const apps: AppUI[] = [...cloneApps, kimi, lumora, baseline, ascend, gravity, soda, tideline, crisp, halyard, kibori, kage, dentacare, bulky, luma, plately, roamly, ecocycle];
 
 export const getApp = (slug: string) => apps.find((a) => a.meta.slug === slug);
 

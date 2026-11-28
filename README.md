@@ -53,3 +53,17 @@ lib/site.ts            # gallery name / tagline
 
 ## Deploy
 Static site, deployed on Vercel with zero config (`npx vercel --prod`).
+
+## Importing the clonehtml collection
+
+Place the supplied `clonehtml` directory beside this repository or set `CLONEHTML_DIR` to its absolute path. The first `npm run dev` or `npm run build` imports the 20 sites, including their local media, covers and standalone project ZIPs. Later runs reuse those files. To refresh the collection after changing the source, run:
+
+```sh
+npm run import:clones -- "C:/Working/clonehtml"
+```
+
+The import writes several gigabytes to `public/clone-sites`, `public/clone-covers` and `public/downloads`. These generated files are excluded from Git. Supply the source directory at build time or copy all three sets of generated files before building on another machine.
+
+Loopback previews use `preview.localhost` on the same port as the gallery. For hosted previews that need browser storage or Web Workers, point a separate hostname at the same deployment and set `NEXT_PUBLIC_CLONE_PREVIEW_ORIGIN` to its HTTPS origin before building. Without a separate origin the gallery uses a sandboxed iframe. Some captured pages also reference external services.
+
+The Cartier and Lando Norris supplements in `apps/clone-sites/assets` are included in both the previews and ZIPs. They fill gaps in the original capture. The Cartier media and fonts come from Cartier. Its PayPal mark comes from PayPal, its filter close icon reuses Cartier’s close icon, and its link icon is a local replacement. The Lando Norris textures and matching Basis decoder come from `lando.itsoffbrand.io`, and the British Grand Prix image comes from the site's Webflow CDN.

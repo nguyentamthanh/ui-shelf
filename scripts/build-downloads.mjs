@@ -2,6 +2,7 @@
 // Runs automatically before `npm run dev` and `npm run build`.
 import fs from "node:fs";
 import path from "node:path";
+import sharp from "sharp";
 import { strToU8, zipSync } from "fflate";
 
 const root = process.cwd();
@@ -127,7 +128,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     ) + "\n",
   );
   add("tsconfig.json", read("tsconfig.json"));
-  add("next.config.ts", read("next.config.ts"));
+  add("next.config.ts", read("scripts/standalone-next-config.txt"));
   add("postcss.config.mjs", read("postcss.config.mjs"));
   add(".gitignore", read(".gitignore"));
 
@@ -159,10 +160,12 @@ const COVER_EXTS = ["webp", "png", "jpg", "jpeg", "avif"];
 const coverDir = path.join(root, "public", "covers");
 fs.mkdirSync(coverDir, { recursive: true });
 
-function copyCover(slug) {
+async function copyCover(slug) {
   const ext = COVER_EXTS.find((e) => fs.existsSync(path.join(root, "apps", slug, `cover.${e}`)));
   if (!ext) return;
-  fs.copyFileSync(path.join(root, "apps", slug, `cover.${ext}`), path.join(coverDir, `${slug}.${ext}`));
+  const source = path.join(root, "apps", slug, `cover.${ext}`);
+  fs.copyFileSync(source, path.join(coverDir, `${slug}.${ext}`));
+  await sharp(source).resize({ width: 800, withoutEnlargement: true }).webp({ quality: 76 }).toFile(path.join(coverDir, `${slug}-thumb.webp`));
   console.log(`  ✓ covers/${slug}.${ext}`);
 }
 
@@ -183,7 +186,7 @@ console.log("Building UI downloads…");
 for (const e of fs.readdirSync(path.join(root, "apps"), { withFileTypes: true })) {
   if (e.isDirectory() && fs.existsSync(path.join(root, "apps", e.name, "app.json"))) {
     buildApp(e.name);
-    copyCover(e.name);
+    await copyCover(e.name);
     copyPublic(e.name);
   }
 }

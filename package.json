@@ -7,10 +7,12 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "predev": "node scripts/build-downloads.mjs",
-    "prebuild": "node scripts/build-downloads.mjs"
+    "import:clones": "node scripts/clone-sites/import.mjs",
+    "predev": "node scripts/clone-sites/import.mjs --if-missing && node scripts/build-downloads.mjs",
+    "prebuild": "node scripts/clone-sites/import.mjs --if-missing && node scripts/build-downloads.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
     "lucide-react": "^1.52.0",
     "next": "16.3.8",
     "react": "19.2.8",
@@ -24,6 +26,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.3.8",
     "fflate": "^0.8.3",
+    "sharp": "^0.35.5",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

@@ -1,5 +1,10 @@
 @import "tailwindcss";
+@import "@fontsource-variable/plus-jakarta-sans/index.css";
 @import "../styles/base.css";
+
+@theme inline {
+  --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+}
 
 /* Gallery (neutral) defaults; each app overrides these inside its .theme-<slug> root. */
 :root {

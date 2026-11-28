@@ -1,0 +1,142 @@
+{
+  "peachweb": {
+    "url": "https://peachweb.io/",
+    "layout": "Open on a full-viewport pastel 3D scene with a reflective surface, floating forms and the peachweb wordmark. Overlay the hero copy “3D Websites in Minutes” and “Scroll down & dive in”. Use Neue Haas Display for the sans text and italic Instrument Serif for emphasis.",
+    "flow": "Preserve the loading transition and scroll-driven camera. After the hero, show the three steps Tell us About Yourself, Pick Your Theme, Edit & Launch. Follow with the award and trend panels, use cases and gallery. Keep Book a Call and Get Started in their original positions.",
+    "mobile": "Keep the wordmark at the upper left and the compact menu at the upper right. Use the portrait scene state and its camera framing; the floating subject must remain in view during scrolling.",
+    "assets": ["src/main.js", "styles.css", "ui-state.json", "scene-state", "files", "draco"]
+  },
+  "metamask": {
+    "url": "https://metamask.com/",
+    "layout": "Recreate the off-white MetaMask marketing homepage. On desktop, place the wordmark at the top left and the black Get MetaMask pill and round menu control at the top right. Set “Trade anything. Earn more.” in very large, heavy Grotzec Condensed lettering on the left with the self-custodial crypto app description and CTA below. On the right, a black wallet showing $10,000.00 sits inside a diagonally cropped purple, pink and orange field. Use Inter for supporting copy.",
+    "flow": "Keep the Trade, Money and Build navigation and language control. Scrolling reveals “Millions of ways to trade” and product panels for Perps, Predictions, Tokenized stocks and Swaps. Preserve the interactive desktop 3D scene with its packaged GLB and Draco decoder, the wallet product visuals and the captured ticker data.",
+    "mobile": "Keep the wordmark, black download pill and round menu along the top. At 390px, stack the large headline, supporting copy and Get MetaMask button above the wallet artwork. Preserve the mobile hero crop and menu interaction.",
+    "assets": ["_next/static","assets/home-rebrand/hero","glb/instance-transformed.glb","glb/draco","api/trade-ticker","trade","swaps"]
+  },
+  "lusion": {
+    "url": "https://lusion.co/",
+    "layout": "Use a white editorial canvas, black Aeonik text and compact monospaced navigation details. At desktop width arrange the Lusion wordmark at left, the studio statement in the middle, and Let's Talk and Menu controls at right. Below, a large rounded media surface frames the blue, white and black 3D composition.",
+    "flow": "Start with the black percentage loader, then reveal the studio and its work. Preserve Scroll to Explore, the Bold Ideas, Brought to Life section, project transitions, newsletter, and the Menu/Close state with Home, About Us, Projects and Contact.",
+    "mobile": "Preserve the media crop and reading order as the studio statement wraps. Retain the loader, compact menu and touch scrolling through projects.",
+    "assets": ["assets/fonts", "_astro", "projects", "about"]
+  },
+  "igloo": {
+    "url": "https://www.igloo.inc/",
+    "layout": "Fill the viewport with the foggy blue-grey snowfield and an illuminated block igloo near the center. Set the white IGLOO wordmark, copyright and company text at the upper left, the short Manifesto at the upper right, and the scroll and sound labels near the lower left. Use IBM Plex Mono for the small overlay type.",
+    "flow": "Reproduce the scene initialization, transition into the assembled igloo, scroll-to-discover progression, sound control and project scenes. Keep the WebGL world behind the interface and the corner labels anchored while the camera changes.",
+    "mobile": "Reframe the camera for a tall viewport. Keep the building recognizable and keep sound and scroll controls reachable around the scene.",
+    "assets": ["assets/index-2e130bc1.js", "assets/App3D-d68cb154.js", "assets/images"]
+  },
+  "persepolis": {
+    "url": "https://persepolis.getty.edu/",
+    "layout": "Open with the Getty identity on a charcoal #252525 field, a fine circular ornament around the centered loading number, and small controls at the bottom edge. Reveal the historical landscape and the large Persepolis Reimagined title. Use the captured Maghfirea display face and Graphik interface type.",
+    "flow": "Preserve the Click enter to continue gate, loading counter, transition to the reconstructed setting and interactive exploration. Retain the scene controls and original assets from the versioned runtime.",
+    "mobile": "Keep the circular progress display centered in portrait and the edge controls clear of it. Match the mobile scene framing and touch behavior.",
+    "assets": ["version/1659513005297", "version/1659513005297/font", "share.jpg"]
+  },
+  "wu": {
+    "url": "https://wu.dstrml.org/",
+    "layout": "Use the dark navy hero and light text, with a slim header for Wu, Docs, GitHub, language and Download. Present the left-aligned headline “The fast, native code editor and agent workspace”, supporting Rust copy, white Windows download pill and All platforms. The wide editor view below has a real file tree, tabs, code and agent session. Use IBM Plex Sans, Inter and JetBrains Mono.",
+    "flow": "Continue into Light on memory, the idle and repository-search comparisons, the coding-agent section, the Zed/open-source section and the closing download. Retain the documentation and language routes included with the capture.",
+    "mobile": "Let the headline wrap above the download actions. Keep the editor directly below and retain its syntax colors, panels and visible crop, followed by the vertically ordered comparisons.",
+    "assets": ["assets", "fonts", "docs", "zh"]
+  },
+  "noomo": {
+    "url": "https://noomoagency.com/",
+    "layout": "Use the pale periwinkle #c9d2e7 field and small black Noomo wordmark. A very large, thin uppercase headline spans the hero in staggered lines: “WHERE YOUR STORY MEETS CREATIVE TECHNOLOGY”. Build in the translucent moving forms, small lower-right description and generous negative space. Use Neue Roman and Neue Machina.",
+    "flow": "Keep the Work, AI Transformation, Our Story, Labs, Insights and Connect navigation. Follow the opening statement with Digital made human and the case-study imagery. Preserve the original reveal timing and locally captured case data.",
+    "mobile": "Match the centered brand loader, portrait hero scene and narrow text breaks. Use the supplied mobile artwork and keep the compact menu usable above the canvas.",
+    "assets": ["_nuxt", "mobileHero", "newModels", "_prismic", "_prismic-img"]
+  },
+  "immersive-g": {
+    "url": "https://immersive-g.com/",
+    "layout": "Begin with a restrained #e8e8e8 opening field, small studio mark and introductory typography. Use PS Times and Helvetica Neue Regular. Let the imagery carry the project presentation with sparse labels and the studio's “Innovative digital experiences studio” introduction.",
+    "flow": "Preserve Scroll down and the sequence of project stories, including Louis Vuitton VIA, David Whyte, Cartier and Chartogne-Taillet. Keep each title and description paired with its own moving artwork and retain the transitions into project details.",
+    "mobile": "Keep the project order and media-led rhythm as descriptions wrap. Use the captured portrait media sizes and touch scrolling through the showcase.",
+    "assets": ["assets", "_media", "webgl", "projects", "sounds"]
+  },
+  "unseen": {
+    "url": "https://unseen.co/",
+    "layout": "Start with a pale blush entry screen, centered animated identity and eyes, a short studio introduction and small Enter controls. Use Neue Montreal for navigation and Saol Display for expressive type. Carry the soft pink, reflective landscape through the visual presentation.",
+    "flow": "Preserve entry with or without audio, the studio world, Selected Projects and Say hello. Keep the numbered menu entries Index, Projects, Contact and World and the separate sound toggle.",
+    "mobile": "Keep the entry copy centered, recreate the compact menu and sound controls, and preserve the mobile camera framing as the visitor enters the world.",
+    "assets": ["wp-content/themes/unseen", "wp-content/uploads"]
+  },
+  "landonorris": {
+    "url": "https://landonorris.com/",
+    "layout": "Reproduce the driver homepage from the captured season. A centered, close-cropped portrait fills the pale hero with the reflective helmet visor across the face. Keep the stacked wordmark at upper left, driver mark above the portrait, fluorescent yellow-green Store control and compact menu near the top. Use near-black #111112, dark olive #282c20, Brier and Mona Sans Variable. Preserve the small race information panel and the “2025 McLaren Formula 1 Driver” identity.",
+    "flow": "Preserve the helmet reveal and movement over the portrait, Rive page transitions, Message from Lando, On Track / Off Track sections and the Helmets Hall of Fame with distinct finishes. Use the captured next race and season information. Check the helmet's highlights, face masks and scene transitions while moving the pointer and scrolling.",
+    "mobile": "Center the wordmark and portrait in the narrow composition, keep the Store and menu controls at opposite top edges and preserve “Tap to lock” / “Back to scroll”. Keep the face, visor and text aligned during the touch interaction.",
+    "assets": ["dev-js/lando-by-OFF+BRAND.05.js", "gl/models/helmet-21.glb", "gl/textures", "gl/basis", "rive/page-transition.riv", "_wf"]
+  },
+  "passerella": {
+    "url": "https://exp-infinite-passerella.lusion.co/",
+    "layout": "Build the full-screen Infinite Passerella fashion-show experience. The opening dark field has shaded spheres and fine circles; the runway scene has a strongly lit catwalk in a dark room. Overlay the two-line INFINITE PASSERELLA title in the captured display face and compact mono controls.",
+    "flow": "Keep the continuously moving fashion show, About panel, Take a snapshot, Camera view, Free view and Change LED lights. The view and lighting controls must change the rendered scene while the show runs.",
+    "mobile": "Retain the portrait composition of the runway and compact overlay controls. Keep About and camera actions reachable without covering the runway subject.",
+    "assets": ["index.48ab324d.js", "index.2d01e6cc.css", "assets", "_vendor"]
+  },
+  "primland": {
+    "url": "https://explore.ownprimland.com/",
+    "layout": "Cover the screen with the overhead Blue Ridge Mountain terrain and drifting cloud cover. Center the Primland mark, the widely spaced mountain headline, a short introduction and the cream Explore the Map action. Use Inferi and Petitserif display type, small Centra labels, forest green and warm ivory.",
+    "flow": "Reproduce the emblem loader and the transition from the introduction into the terrain map. Keep Inquire, Start without audio, map exploration, points of interest and the captured seasonal terrain and sound assets.",
+    "mobile": "Preserve the portrait loader and the site's own orientation guidance. Keep the centered call to action and touch targets visible over the terrain.",
+    "assets": ["_nuxt", "gl/areas", "three-static", "audio", "svg"]
+  },
+  "hubtown": {
+    "url": "https://hubtown.co.in/",
+    "layout": "Open on the midnight navy #020a18 field with centered identity and loading percentage. Build the deep-blue architectural scene with luminous cyan geometry. Use the bundled Grotesk light, regular and bold faces with Commit Mono details.",
+    "flow": "Follow the captured sequence from loader to scene, through the map geometry and project information. Keep About Us, Projects, Careers, Contact Us and News, their captured page hierarchy and scene transitions.",
+    "mobile": "Keep the progress indication centered and frame the main cube and map for a tall viewport. Preserve touch navigation and the captured compact menu.",
+    "assets": ["webgl/models/scene_1.glb", "webgl/models/map.glb", "_nuxt", "fonts", "projects"]
+  },
+  "everswap": {
+    "url": "https://everswap.com/",
+    "layout": "Make the painted green peaks and blue sky the full-bleed opening scene. Layer the EverSwap identity and “DeFi at Peak.” over the mountain landscape. Use Feature Display with Britti Sans and retain the small Launch App / Coming soon and Scroll to start text.",
+    "flow": "Sync scene progression to scrolling through One Pool, Flows, LPs, Borrowers and Traders. Preserve the later Re DeFi ned and Climb with EverSwap sections and the captured launch-button state.",
+    "mobile": "Keep the dark-green percentage loader and portrait mountain composition. Fit key text and controls around the summit throughout vertical touch scrolling.",
+    "assets": ["_astro", "models", "textures", "fonts"]
+  },
+  "apechain": {
+    "url": "https://apechain.com/",
+    "layout": "Open with the electric-blue contour animation, then show the ApeChain branding, cloud imagery and high-contrast dark interface. Use condensed Manuka display lettering, DM Sans for controls and DM Mono for small details. Reproduce the Explore, Learn, Build and Bridge navigation.",
+    "flow": "Keep the Hot / Games / Otherside featured content, Launch and See all apps actions, Spotlight section and the apps directory. Preserve captured artwork, hover states, transitions and the navigation between the stored routes.",
+    "mobile": "Use the phone background and collapsible navigation. Retain the large display typography, artwork crop and Close control at mobile width.",
+    "assets": ["ape-chain-desktop-bg.png", "ape-chain-mobile-bg.png", "gl", "sanity-cdn", "_next/static", "apps.html"]
+  },
+  "lempens": {
+    "url": "https://sebastien-lempens.com/",
+    "layout": "Stage the entrance as a pale 3D scene with a rider on a yellow scooter, an oversized translucent progress number and an awards strip along the bottom. Keep Zen Dots and the thin Radikal typography, the Start control and the sound guidance.",
+    "flow": "Keep the animated character and environment, the portfolio's projects, and the Credits / Tools section. Preserve the start gate, sound choice and project exploration in the 3D scene.",
+    "mobile": "Keep the rider centered, scale the awards row and preserve the site's guidance about sound and the desktop experience. References for the rider, environment and lighting are in the supplied models and HDR imagery.",
+    "assets": ["gltf/model.glb", "hdri", "image", "sounds", "fonts"]
+  },
+  "bilal": {
+    "url": "https://bilal.show/",
+    "layout": "Present Bilal's portfolio as a miniature theatre. A warm ochre stage contains illustrated scenery, a tiny house, props and figures, framed by red side panels. Place “bilal.” and “.show” on opposite sides in the Moogly lettering, with the scroll cue at the bottom.",
+    "flow": "Scroll through staged scenes and preserve the changes in actors, sets, perspective and lighting. Keep the home, story, projects, about and contact scenes as chapters in the show.",
+    "mobile": "Preserve the red opening field, split wordmark and portrait stage crop. Keep the scroll cue visible and characters inside the frame as scenes change.",
+    "assets": ["home", "stage", "actors", "story", "projects", "about"]
+  },
+  "oryzo": {
+    "url": "https://oryzo.ai/",
+    "layout": "Open on an overhead workbench: an orange-brown cork coaster on a green gridded cutting mat, surrounded by tools and wood. Use warm cream #ffedd7 text, Halyard Display, Literata and DM Mono. Maintain the playful product-photography scale and the contrast between large editorial headlines and small technical labels.",
+    "flow": "Preserve “Made for mugs. Built for tables.”, the coaster reveal, Powered by AI, the coffee demonstration and the fictional performance claims. Follow with sustainability, reactions and the final reveal that the product was invented by Lusion.",
+    "mobile": "Keep the coaster central and retain the vertical scroll choreography. At 390px the “Isn't just a coaster” display is about 40px while “Powered by AI” reaches about 100px; preserve the deliberate difference in scale.",
+    "assets": ["_astro", "models", "rive", "splats", "textures", "fonts"]
+  },
+  "cartier": {
+    "url": "https://www.cartier.com/en-vn",
+    "layout": "Reproduce the Vietnam campaign homepage. Overlay white navigation on the edge-to-edge snowy Paris campaign film with the panthers and red Cartier box. Center the Cartier script wordmark above the desktop category row; put Contact Us and Services near the upper left. Near the bottom center place the “Marvellous Dreams” campaign heading, copy and outlined action. Use Brilliant Cut Pro for small uppercase navigation (12px on desktop), Fancy Cut Pro for editorial type and white backgrounds between campaign panels.",
+    "flow": "Keep High Jewellery, Jewellery, Watches, Bags and Accessories, Home & Stationery, Fragrances, The Maison and News in order. Recreate the category menus with their image inserts, campaign panels, video play/pause and sound icons, and the newsletter/footer. Use the captured campaign media and SVG icons.",
+    "mobile": "Use the portrait MP4, its original crop and the compact icon header with centered wordmark. Keep the lower hero caption legible above the next panel. Preserve hamburger, close and back affordances as the shopper drills into the mobile menu.",
+    "assets": ["dam/car/homepage/2026/11-nov-eoy-backup/film", "dam/car/pdp-assets/cartier-logo.svg", "etc.clientlibs/richemont-car/ui/clientlibs-car/clientlib-site/resources", "static/webcomponents"]
+  },
+  "editions": {
+    "url": "https://www.shopify.com/editions/spring2026",
+    "layout": "Use the Spring ’26 Editions capture. The entry opens the seasonal edition and introduces “150+ updates to sell, shop, and build everywhere”. Pair the near-black #090909 background and white ShopifyInter labels with National2 display type and the edition's full-bleed art and product media.",
+    "flow": "Preserve the reveal from the loader and the section navigation for Agentic, Sidekick, Online, Retail, Marketing, Operations, Shop app and the remaining captured categories. Each section should lead to its own product updates and corresponding media.",
+    "mobile": "Keep the compact multi-column category index and readable product update labels. Use the captured mobile hero assets and stack the sections in their original order.",
+    "assets": ["spring2026.html", "editions", "s/files", "videos", "_vendor"]
+  }
+}

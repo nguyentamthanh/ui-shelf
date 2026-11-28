@@ -14,8 +14,9 @@ const VIEWPORTS = [
 ] as const;
 
 /** Responsive web preview: a browser frame you can switch between desktop, tablet and mobile widths. */
-function WebPreview({ slug, children }: { slug: string; children?: React.ReactNode }) {
+function WebPreview({ slug, poster, children }: { slug: string; poster?: string; children?: React.ReactNode }) {
   const src = `/demo/${slug}`;
+  const [started, setStarted] = useState(!poster);
   const box = useRef<HTMLDivElement>(null);
   const [vp, setVp] = useState<(typeof VIEWPORTS)[number]>(VIEWPORTS[0]);
   const [size, setSize] = useState({ w: 1100, h: 700 });
@@ -52,7 +53,7 @@ function WebPreview({ slug, children }: { slug: string; children?: React.ReactNo
             ))}
           </div>
           <div className="flex gap-2 text-[13px]">
-            <button onClick={() => setReloadKey((k) => k + 1)} className="flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 font-medium text-muted hover:text-ink">
+            <button disabled={!started} onClick={() => setReloadKey((k) => k + 1)} className="flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 font-medium text-muted hover:text-ink">
               <RotateCcw size={14} /> Reload
             </button>
             <a href={src} target="_blank" className="flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 font-medium text-muted hover:text-ink">
@@ -70,6 +71,7 @@ function WebPreview({ slug, children }: { slug: string; children?: React.ReactNo
             <span className="mx-auto truncate rounded-md bg-zinc-100 px-3 py-0.5 font-mono text-[11px] text-muted">{slug}.app · {vp.w}×{vp.h}</span>
           </div>
           <div className="relative overflow-hidden" style={{ width: vp.w * s, height: vp.h * s }}>
+            {started ? (
             <iframe
               key={`${vp.id}-${reloadKey}`}
               src={src}
@@ -77,6 +79,11 @@ function WebPreview({ slug, children }: { slug: string; children?: React.ReactNo
               className="absolute left-0 top-0 origin-top-left bg-black"
               style={{ width: vp.w, height: vp.h, transform: `scale(${s})` }}
             />
+            ) : (
+              <button onClick={() => setStarted(true)} className="absolute inset-0 grid w-full place-items-center bg-zinc-900 bg-cover bg-center" style={{ backgroundImage: `url(${poster})` }}>
+                <span className="rounded-full bg-zinc-950 px-5 py-3 text-sm font-semibold text-white">Start live preview</span>
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -89,19 +96,21 @@ function WebPreview({ slug, children }: { slug: string; children?: React.ReactNo
 export default function DevicePreview({
   slug,
   screens,
+  poster,
   platform = "Mobile",
   scale = 0.82,
   children,
 }: {
   slug: string;
   screens: AppScreen[];
+  poster?: string;
   /** "Web" renders a responsive browser preview instead of a phone */
   platform?: string;
   scale?: number;
   /** rendered in the right column, above the screen list */
   children?: React.ReactNode;
 }) {
-  if (platform === "Web") return <WebPreview slug={slug}>{children}</WebPreview>;
+  if (platform === "Web") return <WebPreview slug={slug} poster={poster}>{children}</WebPreview>;
   return <PhonePreview slug={slug} screens={screens} scale={scale}>{children}</PhonePreview>;
 }
 

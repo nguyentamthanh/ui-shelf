@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Download, ExternalLink } from "lucide-react";
 import { apps, getApp } from "@/apps/registry";
+import { clonePrompt } from "@/apps/clone-sites/prompt.mjs";
 import CopyPromptButton from "@/components/gallery/CopyPromptButton";
 import DevicePreview from "@/components/gallery/DevicePreview";
 import SiteHeader from "@/components/gallery/SiteHeader";
@@ -17,14 +18,16 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/ui/[slug]">): Promise<Metadata> {
   const app = getApp((await params).slug);
-  return app ? { title: `${app.meta.name} UI`, description: app.meta.description } : {};
+  return app ? { title: `${app.meta.name} UI`, description: app.meta.description || app.meta.tagline } : {};
 }
 
 export default async function AppDetailPage({ params }: PageProps<"/ui/[slug]">) {
   const app = getApp((await params).slug);
   if (!app) notFound();
   const { meta } = app;
-  const prompt = await fs.readFile(path.join(process.cwd(), "apps", meta.slug, "AI_PROMPT.md"), "utf8");
+  const prompt = meta.capturedSite
+    ? clonePrompt(meta.slug, meta.name, meta.tagline)
+    : await fs.readFile(path.join(process.cwd(), "apps", meta.slug, "AI_PROMPT.md"), "utf8");
 
   return (
     <div className="min-h-dvh">
@@ -35,7 +38,7 @@ export default async function AppDetailPage({ params }: PageProps<"/ui/[slug]">)
         </Link>
 
         <div className="mt-8">
-          <DevicePreview slug={meta.slug} screens={meta.screens} platform={meta.platform}>
+          <DevicePreview slug={meta.slug} screens={meta.screens} platform={meta.platform} poster={meta.capturedSite ? `/clone-covers/${meta.slug}.webp` : undefined}>
             <div className="flex flex-wrap gap-1.5">
               <span className="rounded-md bg-zinc-900 px-2 py-0.5 text-[11px] font-medium text-white">{meta.platform}</span>
               {meta.tags
@@ -48,7 +51,7 @@ export default async function AppDetailPage({ params }: PageProps<"/ui/[slug]">)
             </div>
             <h1 className="mt-4 text-[36px] font-extrabold leading-tight tracking-tight">{meta.name}</h1>
             <p className="mt-1 text-[16px] font-medium text-muted">{meta.tagline}</p>
-            <p className="mt-4 max-w-xl text-[14px] leading-relaxed">{meta.description}</p>
+            {meta.description && <p className="mt-4 max-w-xl text-[14px] leading-relaxed">{meta.description}</p>}
 
             <div className="mt-6 flex flex-wrap gap-3">
               <a
@@ -58,7 +61,7 @@ export default async function AppDetailPage({ params }: PageProps<"/ui/[slug]">)
               >
                 <Download size={17} /> Download code (.zip)
               </a>
-              <CopyPromptButton prompt={prompt} />
+              <CopyPromptButton prompt={prompt} captureSlug={meta.capturedSite ? meta.slug : undefined} />
               <a
                 href={`/demo/${meta.slug}`}
                 target="_blank"
@@ -68,7 +71,7 @@ export default async function AppDetailPage({ params }: PageProps<"/ui/[slug]">)
               </a>
             </div>
             <p className="mt-3 text-[12px] text-muted">
-              {meta.platform === "Web"
+              {meta.capturedSite ? "The prompt includes the design brief and source link. If your AI cannot open the link, attach the ZIP or open its extracted folder in your coding tool to use the original fonts, media and animations." : meta.platform === "Web"
                 ? "Next.js 16 · React 19 · full HTML page · Three.js · responsive desktop / tablet / mobile"
                 : "Next.js 16 · React 19 · Tailwind CSS 4 · lucide-react · mock data, no backend"}
             </p>
@@ -82,7 +85,7 @@ export default async function AppDetailPage({ params }: PageProps<"/ui/[slug]">)
               </p>
             )}
 
-            <h2 className="mt-10 text-[15px] font-bold">Colors</h2>
+            {meta.colors.length > 0 && <h2 className="mt-10 text-[15px] font-bold">Colors</h2>}
             <div className="mt-3 flex flex-wrap gap-3">
               {meta.colors.map((c) => (
                 <div key={c.name} className="flex items-center gap-2.5 rounded-xl border border-line bg-white p-2 pr-3.5">
@@ -106,8 +109,8 @@ export default async function AppDetailPage({ params }: PageProps<"/ui/[slug]">)
                 <i>&quot;Read AI_PROMPT.md and follow it&quot;</i> — or paste the copied prompt.
               </li>
               <li className="rounded-xl border border-line bg-white p-4">
-                <b>3. Ask for the real thing.</b> e.g. <i>&quot;Replace the mock data in lib/data.ts with my REST API at …, add auth
-                and persist pickups.&quot;</i>
+                {meta.capturedSite ? <><b>3. Compare the result.</b> Check the opening screen, scroll and menu states against the demo on desktop and phone.</> : <><b>3. Ask for the real thing.</b> e.g. <i>&quot;Replace the mock data in lib/data.ts with my REST API at …, add auth
+                and persist pickups.&quot;</i></>}
               </li>
             </ol>
           </DevicePreview>

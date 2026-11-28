@@ -18,6 +18,7 @@ export type AppMeta = {
   tags: string[];
   colors: { name: string; hex: string }[];
   frame: string;
+  capturedSite?: boolean;
   /** Third-party source attribution shown on the detail page (e.g. an MIT-licensed upstream). */
   credit?: { label: string; href: string; license: string };
   /** screen shown in the gallery card when the app has no cover image (default: start screen) */
