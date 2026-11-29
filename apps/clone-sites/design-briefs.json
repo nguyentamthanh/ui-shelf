@@ -11,7 +11,8 @@
     "layout": "Recreate the off-white MetaMask marketing homepage. On desktop, place the wordmark at the top left and the black Get MetaMask pill and round menu control at the top right. Set “Trade anything. Earn more.” in very large, heavy Grotzec Condensed lettering on the left with the self-custodial crypto app description and CTA below. On the right, a black wallet showing $10,000.00 sits inside a diagonally cropped purple, pink and orange field. Use Inter for supporting copy.",
     "flow": "Keep the Trade, Money and Build navigation and language control. Scrolling reveals “Millions of ways to trade” and product panels for Perps, Predictions, Tokenized stocks and Swaps. Preserve the interactive desktop 3D scene with its packaged GLB and Draco decoder, the wallet product visuals and the captured ticker data.",
     "mobile": "Keep the wordmark, black download pill and round menu along the top. At 390px, stack the large headline, supporting copy and Get MetaMask button above the wallet artwork. Preserve the mobile hero crop and menu interaction.",
-    "assets": ["_next/static","assets/home-rebrand/hero","glb/instance-transformed.glb","glb/draco","api/trade-ticker","trade","swaps"]
+    "assets": ["_next/static","assets/home-rebrand/hero","glb/instance-transformed.glb","glb/draco","api/trade-ticker","trade","swaps"],
+    "captureUpdate": "From the capture root refresh index.html, _next/static/chunks/629-6c0329dc5b26f867.js and _next/static/chunks/8057-021c103da2b5bc31.js together when the archive contains older versions. Check for hydration errors and preserve the desktop 3D scene and both wallet crops."
   },
   "lusion": {
     "url": "https://lusion.co/",
@@ -46,14 +47,16 @@
     "layout": "Use the pale periwinkle #c9d2e7 field and small black Noomo wordmark. A very large, thin uppercase headline spans the hero in staggered lines: “WHERE YOUR STORY MEETS CREATIVE TECHNOLOGY”. Build in the translucent moving forms, small lower-right description and generous negative space. Use Neue Roman and Neue Machina.",
     "flow": "Keep the Work, AI Transformation, Our Story, Labs, Insights and Connect navigation. Follow the opening statement with Digital made human and the case-study imagery. Preserve the original reveal timing and locally captured case data.",
     "mobile": "Match the centered brand loader, portrait hero scene and narrow text breaks. Use the supplied mobile artwork and keep the compact menu usable above the canvas.",
-    "assets": ["_nuxt", "mobileHero", "newModels", "_prismic", "_prismic-img"]
+    "assets": ["_nuxt", "mobileHero", "newModels", "_prismic", "_prismic-img"],
+    "captureUpdate": "Refresh _prismic/api/v2/documents/search, _prismic/api/v2/documents/all/page-1.json, _prismic-img/noomo-website/earth-article-icon.png and _prismic-img/noomo-website/flash-article-icon.png from the capture root together. Validate the images on their respective Insights articles."
   },
   "immersive-g": {
     "url": "https://immersive-g.com/",
     "layout": "Begin with a restrained #e8e8e8 opening field, small studio mark and introductory typography. Use PS Times and Helvetica Neue Regular. Let the imagery carry the project presentation with sparse labels and the studio's “Innovative digital experiences studio” introduction.",
     "flow": "Preserve Scroll down and the sequence of project stories, including Louis Vuitton VIA, David Whyte, Cartier and Chartogne-Taillet. Keep each title and description paired with its own moving artwork and retain the transitions into project details.",
     "mobile": "Keep the project order and media-led rhythm as descriptions wrap. Use the captured portrait media sizes and touch scrolling through the showcase.",
-    "assets": ["assets", "_media", "webgl", "projects", "sounds"]
+    "assets": ["assets", "_media", "webgl", "projects", "sounds"],
+    "captureUpdate": "Keep the capture site’s mobile model routes. Map webgl/home/reliefs_low_compressed.glb to reliefs_high_compressed.glb in the same directory, webgl/about/model/bg_ultralow_draco.glb to bg_low_draco.glb, and existing files under webgl/about/model/textures/ktx2/ultralow/ to their same-named files under low/. Check each target before declaring it available."
   },
   "unseen": {
     "url": "https://unseen.co/",
@@ -130,7 +133,16 @@
     "layout": "Reproduce the Vietnam campaign homepage. Overlay white navigation on the edge-to-edge snowy Paris campaign film with the panthers and red Cartier box. Center the Cartier script wordmark above the desktop category row; put Contact Us and Services near the upper left. Near the bottom center place the “Marvellous Dreams” campaign heading, copy and outlined action. Use Brilliant Cut Pro for small uppercase navigation (12px on desktop), Fancy Cut Pro for editorial type and white backgrounds between campaign panels.",
     "flow": "Keep High Jewellery, Jewellery, Watches, Bags and Accessories, Home & Stationery, Fragrances, The Maison and News in order. Recreate the category menus with their image inserts, campaign panels, video play/pause and sound icons, and the newsletter/footer. Use the captured campaign media and SVG icons.",
     "mobile": "Use the portrait MP4, its original crop and the compact icon header with centered wordmark. Keep the lower hero caption legible above the next panel. Preserve hamburger, close and back affordances as the shopper drills into the mobile menu.",
-    "assets": ["dam/car/homepage/2026/11-nov-eoy-backup/film", "dam/car/pdp-assets/cartier-logo.svg", "etc.clientlibs/richemont-car/ui/clientlibs-car/clientlib-site/resources", "static/webcomponents"]
+    "assets": ["dam/car/homepage/2026/11-nov-eoy-backup/film", "dam/car/pdp-assets/cartier-logo.svg", "etc.clientlibs/richemont-car/ui/clientlibs-car/clientlib-site/resources", "static/webcomponents"],
+    "captureUpdate": "Refresh index.html, etc.clientlibs/richemont-car/ui/clientlibs-car/clientlib-site.2-2-1.min.js, static/webcomponents/AuthButton/AuthButton.umd.js and static/webcomponents/wishListButton/wishListButton.umd.js from the capture root together. Verify the desktop and phone campaigns use their respective MP4."
+  },
+  "animejs": {
+    "url": "https://animejs.com/",
+    "layout": "Use the charcoal homepage with the Anime.js wordmark, compact navigation, large white opening statement, and central animated dial ring. Preserve the multicolored dial, bottom-aligned install command and Learn more affordance. Load the original DINish and Berkeley Mono fonts and keep the hero runtime in assets/js/home.js.",
+    "flow": "Keep the opening dial and the vertical demonstrations for transforms, scroll observation, staggering, SVG, draggable springs, timeline, responsive animation and bundle size. Preserve the install copy interaction, Learn more scroll action and the captured routes for Documentation, Easings and Learn. Reuse the original runtime and GLB models to retain timing, controls and rendering.",
+    "mobile": "Use the captured phone layout, compact menu and original dial crop. Open the menu with touch and use the visible Learn more button to reach the Toolbox. Preserve the original viewport units, media queries and font sizes so the page can scroll vertically without horizontal overflow.",
+    "captureUpdate": "Keep the captured scroll controller in assets/js/home.js and the original section IDs, data-chapter attributes, feature gallery, and data-enter-offset/data-leave-offset values. Learn more animates document.documentElement.scrollTop to window.innerHeight * 3 over 2500 ms with the captured Anime.js inOut(2) easing. Keep this timed action distinct from native wheel and touch scrolling. Preserve the engine canvas choreography driven by the current scroll position and the responsive layouts of the chapter sections. From the top, activate Learn more and verify the end at 2700 px for 1440×900 and 2532 px for 390×844. Compare the opening, the settled Toolbox at 3 viewport heights, and the same pose at 1.5 viewport heights approached from both directions. Compare the scroll-driven layout and engine framing at each mark. The idle dial runs independently, so compare its shape and framing at an equivalent phase.",
+    "assets": ["assets/js/home.js", "assets/css", "assets/fonts", "assets/models", "assets/draco", "assets/videos", "media/pages", "documentation.html", "easing-editor.html", "learn.html"]
   },
   "editions": {
     "url": "https://www.shopify.com/editions/spring2026",

@@ -1,16 +1,22 @@
 import briefs from "./design-briefs.json" with { type: "json" };
+import archives from "./drive.json" with { type: "json" };
 
 export function clonePrompt(slug, name, tagline) {
   const brief = briefs[slug];
-  const root = `public/clone-sites/${slug}/`;
+  const archive = archives[slug];
+  const fallback = archive
+    ? ` The published archive fallback is:\nhttps://drive.usercontent.google.com/download?id=${archive.id}&export=download&confirm=t\n`
+    : "\n";
+
   return [
-    `Build a runnable reproduction of the ${name} website shown in UI Shelf (${tagline}). Deliver the interface and the instructions needed to run it in a fresh workspace.`,
-    "Use the UI Shelf capture as the reference for this edition. If you can open the supplied ZIP, extract it and run its project with npm install and npm run dev. It already contains the implementation. Preserve the captured markup, CSS, fonts, media, models and animation runtime. When integrating it into another project, keep its asset URLs and document-level scroll behavior working.",
-    `Opening composition\n${brief.layout}`,
-    `Page content and interaction\n${brief.flow}`,
-    `Phone layout\n${brief.mobile}`,
-    `Source files\nThe captured entry is ${root}index.html. The standalone project's app/page.js opens /${slug}/index.html and next.config.mjs resolves its asset URLs. Key paths under ${root}\n${brief.assets.map(file => "- " + file).join("\n")}`,
-    `If you only have this text, implement the described layout, content, mobile states and interactions in working code. The original site at ${brief.url} is a secondary visual reference and may have changed since the capture. If exact fonts, footage or 3D assets are unavailable, identify what you approximated and ask for ${slug}.zip to match the capture.`,
-    "Verify against the UI Shelf demo at 1440×900, 820×1180 and 390×844. Wait for the opening animation to settle, compare the first viewport and subsequent sections, then exercise the controls described above. Check text wrapping, media crops, layering, menu states, scroll and touch behavior, and failed visual asset requests. Report which views and interactions you actually verified.",
+    `# Reproduce the UI Shelf capture of ${name}\n${tagline}. Build a standalone project from the captured code and media. Use the UI Shelf demo as the visual and motion reference for this edition.`,
+    `## Source archive\nUse the gallery download below when reachable.${fallback}Extract into a clean project folder. Run npm install and npm run dev. Serve the captured entry at /${slug}/index.html and keep the redirect from /. Save each captured asset under its original relative path inside public/clone-sites/${slug}/. The capture root below can supply files or repairs missing from the ZIP. Save the actual responses locally, including images, posters, video, fonts, audio, 3D models, textures, shaders, and decoders as applicable. Preserve responsive sources, local fixtures and framework URL rewrites. When the gallery download is inaccessible, use the published archive or an attached ZIP.`,
+    `## Desktop opening\n${brief.layout}`,
+    `## Phone opening\n${brief.mobile}`,
+    `## Scroll, animation and controls\n${brief.flow}\nKeep the captured JavaScript and CSS in their existing order. Reuse the site’s own scroll container, scene anchors, camera, layout breakpoints and timing. Play through the loading and entry states before judging the hero. Exercise one named action and, where scroll drives the scene, compare forward and reverse at the same position.`,
+    `## Asset checklist\nUse the shipped files at these paths relative to the capture root:\n${brief.assets.map(file => "- " + file).join("\n")}`,
+    ...(brief.captureUpdate ? [`## Capture updates\n${brief.captureUpdate}`] : []),
+    `## Missing assets\nCheck for the requested path in the ZIP and capture first. For an asset missing from both, try the same asset at its original URL on ${brief.url} and check that it matches the captured scene or responsive variant. Keep the asset with the project. List remaining missing assets by path and identify where they affect the result. Use the captured content for services and transactions in this local demo.`,
+    "## Verify and deliver\nRun the project on a separate local origin. Compare with the UI Shelf demo at 1440×900 and 390×844. Wait for the same loader, gate, or visible scene. Capture the opening and the next reachable state on both. Compare fonts, responsive crops and the named controls. For moving scenes, compare the same camera or video point, check failed visual requests, and report what you verified and what still differs.",
   ].join("\n\n");
 }

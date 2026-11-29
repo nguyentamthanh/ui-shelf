@@ -13,7 +13,12 @@ export default function CopyPromptButton({ prompt, captureSlug }: { prompt: stri
     let value = prompt;
     if (captureSlug) {
       const origin = window.location.origin;
-      value += `\n\nUI Shelf reference for this capture\nDemo: ${origin}/demo/${captureSlug}\nRunnable source ZIP: ${origin}/downloads/${captureSlug}.zip\nIf this address is local or inaccessible in your environment, use the attached ZIP or ask me to supply it for an exact reproduction.`;
+      const configuredPreview = process.env.NEXT_PUBLIC_CLONE_PREVIEW_ORIGIN;
+      const capture = new URL(configuredPreview || origin);
+      if (!configuredPreview && ["localhost", "127.0.0.1", "[::1]"].includes(capture.hostname)) {
+        capture.hostname = "preview.localhost";
+      }
+      value += `\n\n## UI Shelf references\nUI Shelf demo: ${origin}/demo/${captureSlug}\nGallery ZIP: ${origin}/downloads/${captureSlug}.zip\nCapture root: ${capture.origin}/clone-sites/${captureSlug}/`;
     }
     try {
       await navigator.clipboard.writeText(value);

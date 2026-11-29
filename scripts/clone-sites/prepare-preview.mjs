@@ -1,8 +1,19 @@
-import { copyFile, readFile, writeFile } from "node:fs/promises";
+import { copyFile, cp, readFile, readdir, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
 
 const root = "public/clone-sites";
+const supplements = "apps/clone-sites/assets";
+
+for (const slug of await readdir(supplements)) {
+  if (existsSync(path.join(root, slug, "index.html"))) {
+    await cp(path.join(supplements, slug), path.join(root, slug), {
+      recursive: true,
+      force: false,
+    });
+  }
+}
+
 async function edit(file, transform) {
   const target = path.join(root, file);
   const before = await readFile(target, "utf8");

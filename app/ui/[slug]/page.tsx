@@ -71,7 +71,7 @@ export default async function AppDetailPage({ params }: PageProps<"/ui/[slug]">)
               </a>
             </div>
             <p className="mt-3 text-[12px] text-muted">
-              {meta.capturedSite ? "The prompt includes the design brief and source link. If your AI cannot open the link, attach the ZIP or open its extracted folder in your coding tool to use the original fonts, media and animations." : meta.platform === "Web"
+              {meta.capturedSite ? "The prompt links to the captured source and media and describes how to reproduce and verify this demo." : meta.platform === "Web"
                 ? "Next.js 16 · React 19 · full HTML page · Three.js · responsive desktop / tablet / mobile"
                 : "Next.js 16 · React 19 · Tailwind CSS 4 · lucide-react · mock data, no backend"}
             </p>
@@ -101,15 +101,17 @@ export default async function AppDetailPage({ params }: PageProps<"/ui/[slug]">)
             <h2 className="mt-10 text-[15px] font-bold">Build it with AI</h2>
             <ol className="mt-3 space-y-3 text-[13px] leading-relaxed">
               <li className="rounded-xl border border-line bg-white p-4">
-                <b>1. Run it.</b> Unzip, then run{" "}
+                {meta.capturedSite ? <><b>1. Open the demo.</b> Try the opening sequence and the main controls on desktop and phone.</> : <><b>1. Run it.</b> Unzip, then run{" "}
                 <code className="rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-[12px]">npm install &amp;&amp; npm run dev</code>.
+                </>}
               </li>
               <li className="rounded-xl border border-line bg-white p-4">
-                <b>2. Give your AI the spec.</b> Open the folder in Claude Code, Cursor or similar and say{" "}
+                {meta.capturedSite ? <><b>2. Copy the prompt.</b> Paste it into your AI tool with access to the ZIP or its extracted project.</> : <><b>2. Give your AI the spec.</b> Open the folder in Claude Code, Cursor or similar and say{" "}
                 <i>&quot;Read AI_PROMPT.md and follow it&quot;</i> — or paste the copied prompt.
+                </>}
               </li>
               <li className="rounded-xl border border-line bg-white p-4">
-                {meta.capturedSite ? <><b>3. Compare the result.</b> Check the opening screen, scroll and menu states against the demo on desktop and phone.</> : <><b>3. Ask for the real thing.</b> e.g. <i>&quot;Replace the mock data in lib/data.ts with my REST API at …, add auth
+                {meta.capturedSite ? <><b>3. Test the result.</b> Run through the interactions listed in the prompt on desktop and phone.</> : <><b>3. Ask for the real thing.</b> e.g. <i>&quot;Replace the mock data in lib/data.ts with my REST API at …, add auth
                 and persist pickups.&quot;</i></>}
               </li>
             </ol>

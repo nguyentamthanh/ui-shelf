@@ -11,14 +11,18 @@ import { rewriteBody } from "./rewrite.mjs";
 
 const root = process.cwd();
 const missingOnly = process.argv.includes("--if-missing");
-const source = path.resolve(process.argv.slice(2).find(arg => arg !== "--if-missing") || process.env.CLONEHTML_DIR || "../clonehtml");
+const selectedSite = process.argv.find(arg => arg.startsWith("--site="))?.slice("--site=".length);
+const source = path.resolve(process.argv.slice(2).find(arg => !arg.startsWith("--")) || process.env.CLONEHTML_DIR || "../clonehtml");
 const publicDir = path.join(root, "public");
 const supplementsDir = path.join(root, "apps", "clone-sites", "assets");
 const dependencies = JSON.parse(await io.readFile("package.json", "utf8")).dependencies;
 const routing = await io.readFile(new URL("./routing.mjs", import.meta.url), "utf8");
-const promptUpdatedAt = Math.max(...["catalog.json", "design-briefs.json", "prompt.mjs"].map(file =>
-  fs.statSync(path.join(root, "apps", "clone-sites", file)).mtimeMs
-));
+const archiveInputsUpdatedAt = Math.max(
+  fs.statSync(new URL("./routing.mjs", import.meta.url)).mtimeMs,
+  ...["catalog.json", "design-briefs.json", "drive.json", "prompt.mjs"].map(file =>
+    fs.statSync(path.join(root, "apps", "clone-sites", file)).mtimeMs
+  ),
+);
 
 async function* walk(dir, prefix = "") {
   for (const entry of await io.readdir(dir, { withFileTypes: true })) {
@@ -36,7 +40,10 @@ async function* sourceFiles(slug) {
     yield* walk(path.join(source, "public"));
   } else {
     const captured = path.join(source, slug, slug === "persepolis" ? "" : "site");
-    yield* walk(captured);
+    for await (const [rel, file] of walk(captured)) {
+      const htmlPage = slug === "animejs" && ["documentation", "documentation-demos", "easing-editor", "learn"].includes(rel);
+      yield [htmlPage ? rel + ".html" : rel, file];
+    }
     const extra = path.join(supplementsDir, slug);
     if (fs.existsSync(extra)) {
       for await (const [rel, file] of walk(extra)) {
@@ -104,14 +111,17 @@ await io.mkdir(path.join(publicDir, "downloads"), {recursive: true});
 await io.mkdir(path.join(publicDir, "clone-covers"), {recursive: true});
 for (const record of catalog) {
   const [slug] = record;
+  if (selectedSite && slug !== selectedSite) continue;
   const extra = path.join(supplementsDir, slug);
   let needsSupplement = false;
+  let supplementUpdatedAt = 0;
   if (missingOnly && fs.existsSync(extra)) {
     for await (const [rel, file] of walk(extra)) {
       const target = path.join(publicDir, "clone-sites", slug, rel);
-      if (!fs.existsSync(target) || fs.statSync(target).mtimeMs < fs.statSync(file).mtimeMs) {
+      const modifiedAt = fs.statSync(file).mtimeMs;
+      supplementUpdatedAt = Math.max(supplementUpdatedAt, modifiedAt);
+      if (!fs.existsSync(target) || fs.statSync(target).mtimeMs < modifiedAt) {
         needsSupplement = true;
-        break;
       }
     }
   }
@@ -120,7 +130,7 @@ for (const record of catalog) {
     path.join(publicDir, "clone-covers", slug + ".webp"),
   ].every(file => fs.existsSync(file));
   const archive = fs.statSync(path.join(publicDir, "downloads", slug + ".zip"), { throwIfNoEntry: false });
-  if (reuseSite && archive && archive.mtimeMs >= promptUpdatedAt) continue;
+  if (reuseSite && archive && archive.mtimeMs >= Math.max(archiveInputsUpdatedAt, supplementUpdatedAt)) continue;
   if (missingOnly && !reuseSite && !fs.existsSync(source)) continue;
   await prepare(record, reuseSite);
 }
